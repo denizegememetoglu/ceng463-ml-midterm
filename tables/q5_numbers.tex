@@ -1,0 +1,258 @@
+\newcommand{\lrFoldLow}{0.631}  % Logistic Regression, lowest fold Macro-F1 in cross-validation
+\newcommand{\lrFoldHigh}{0.665}  % Logistic Regression, highest fold Macro-F1 in cross-validation
+\newcommand{\lrMissingMeanLoss}{0.073}  % Logistic Regression, mean loss of validation Macro-F1 over the damaged tables
+\newcommand{\lrMarginKept}{0.617}  % Logistic Regression, share of the Macro-F1 margin over the dummy kept on the damaged tables
+\newcommand{\lrSelectionTotal}{0.766}  % Logistic Regression, weighted total in the selection table
+\newcommand{\lrSelectionRank}{2}  % Logistic Regression, rank in the selection table
+\newcommand{\lrWinShare}{0.0}  % Logistic Regression, percent of random weight sets where it is first
+\newcommand{\lrThreshold}{0.29}  % Logistic Regression, threshold chosen on the training rows
+\newcommand{\lrThresholdValMacroF}{0.670}  % Logistic Regression, validation Macro-F1 at the chosen threshold
+\newcommand{\lrTestMacroF}{0.647}  % Logistic Regression, test Macro-F1
+\newcommand{\lrTestAccuracy}{0.893}  % Logistic Regression, test accuracy
+\newcommand{\lrTestAuc}{0.734}  % Logistic Regression, test ROC-AUC
+\newcommand{\lrTestPrAuc}{0.421}  % Logistic Regression, test PR-AUC
+\newcommand{\lrTestRecallBad}{0.236}  % Logistic Regression, test recall of bad buys
+\newcommand{\lrTestPrecisionBad}{0.699}  % Logistic Regression, test precision of bad buys
+\newcommand{\lrTestFBad}{0.353}  % Logistic Regression, test F1 of bad buys
+\newcommand{\lrMissingZero}{0.657}  % Logistic Regression, validation Macro-F1 with 0% of the cells set to missing
+\newcommand{\lrMissingFive}{0.643}  % Logistic Regression, validation Macro-F1 with 5% of the cells set to missing
+\newcommand{\lrMissingFifteen}{0.587}  % Logistic Regression, validation Macro-F1 with 15% of the cells set to missing
+\newcommand{\lrMissingThirty}{0.525}  % Logistic Regression, validation Macro-F1 with 30% of the cells set to missing
+\newcommand{\dtFoldLow}{0.625}  % Decision Tree, lowest fold Macro-F1 in cross-validation
+\newcommand{\dtFoldHigh}{0.653}  % Decision Tree, highest fold Macro-F1 in cross-validation
+\newcommand{\dtMissingMeanLoss}{0.056}  % Decision Tree, mean loss of validation Macro-F1 over the damaged tables
+\newcommand{\dtMarginKept}{0.705}  % Decision Tree, share of the Macro-F1 margin over the dummy kept on the damaged tables
+\newcommand{\dtSelectionTotal}{0.919}  % Decision Tree, weighted total in the selection table
+\newcommand{\dtSelectionRank}{1}  % Decision Tree, rank in the selection table
+\newcommand{\dtWinShare}{99.6}  % Decision Tree, percent of random weight sets where it is first
+\newcommand{\dtThreshold}{0.33}  % Decision Tree, threshold chosen on the training rows
+\newcommand{\dtThresholdValMacroF}{0.667}  % Decision Tree, validation Macro-F1 at the chosen threshold
+\newcommand{\dtTestMacroF}{0.649}  % Decision Tree, test Macro-F1
+\newcommand{\dtTestAccuracy}{0.896}  % Decision Tree, test accuracy
+\newcommand{\dtTestAuc}{0.718}  % Decision Tree, test ROC-AUC
+\newcommand{\dtTestPrAuc}{0.402}  % Decision Tree, test PR-AUC
+\newcommand{\dtTestRecallBad}{0.234}  % Decision Tree, test recall of bad buys
+\newcommand{\dtTestPrecisionBad}{0.742}  % Decision Tree, test precision of bad buys
+\newcommand{\dtTestFBad}{0.355}  % Decision Tree, test F1 of bad buys
+\newcommand{\dtMissingZero}{0.658}  % Decision Tree, validation Macro-F1 with 0% of the cells set to missing
+\newcommand{\dtMissingFive}{0.644}  % Decision Tree, validation Macro-F1 with 5% of the cells set to missing
+\newcommand{\dtMissingFifteen}{0.607}  % Decision Tree, validation Macro-F1 with 15% of the cells set to missing
+\newcommand{\dtMissingThirty}{0.554}  % Decision Tree, validation Macro-F1 with 30% of the cells set to missing
+\newcommand{\rfFoldLow}{0.631}  % Random Forest, lowest fold Macro-F1 in cross-validation
+\newcommand{\rfFoldHigh}{0.659}  % Random Forest, highest fold Macro-F1 in cross-validation
+\newcommand{\rfMissingMeanLoss}{0.055}  % Random Forest, mean loss of validation Macro-F1 over the damaged tables
+\newcommand{\rfMarginKept}{0.709}  % Random Forest, share of the Macro-F1 margin over the dummy kept on the damaged tables
+\newcommand{\rfSelectionTotal}{0.638}  % Random Forest, weighted total in the selection table
+\newcommand{\rfSelectionRank}{6}  % Random Forest, rank in the selection table
+\newcommand{\rfWinShare}{0.0}  % Random Forest, percent of random weight sets where it is first
+\newcommand{\rfThreshold}{0.33}  % Random Forest, threshold chosen on the training rows
+\newcommand{\rfThresholdValMacroF}{0.676}  % Random Forest, validation Macro-F1 at the chosen threshold
+\newcommand{\rfTestMacroF}{0.656}  % Random Forest, test Macro-F1
+\newcommand{\rfTestAccuracy}{0.899}  % Random Forest, test accuracy
+\newcommand{\rfTestAuc}{0.744}  % Random Forest, test ROC-AUC
+\newcommand{\rfTestPrAuc}{0.447}  % Random Forest, test PR-AUC
+\newcommand{\rfTestRecallBad}{0.238}  % Random Forest, test recall of bad buys
+\newcommand{\rfTestPrecisionBad}{0.801}  % Random Forest, test precision of bad buys
+\newcommand{\rfTestFBad}{0.367}  % Random Forest, test F1 of bad buys
+\newcommand{\rfMissingZero}{0.656}  % Random Forest, validation Macro-F1 with 0% of the cells set to missing
+\newcommand{\rfMissingFive}{0.646}  % Random Forest, validation Macro-F1 with 5% of the cells set to missing
+\newcommand{\rfMissingFifteen}{0.602}  % Random Forest, validation Macro-F1 with 15% of the cells set to missing
+\newcommand{\rfMissingThirty}{0.556}  % Random Forest, validation Macro-F1 with 30% of the cells set to missing
+\newcommand{\adaFoldLow}{0.639}  % AdaBoost, lowest fold Macro-F1 in cross-validation
+\newcommand{\adaFoldHigh}{0.666}  % AdaBoost, highest fold Macro-F1 in cross-validation
+\newcommand{\adaMissingMeanLoss}{0.094}  % AdaBoost, mean loss of validation Macro-F1 over the damaged tables
+\newcommand{\adaMarginKept}{0.520}  % AdaBoost, share of the Macro-F1 margin over the dummy kept on the damaged tables
+\newcommand{\adaSelectionTotal}{0.725}  % AdaBoost, weighted total in the selection table
+\newcommand{\adaSelectionRank}{3}  % AdaBoost, rank in the selection table
+\newcommand{\adaWinShare}{0.0}  % AdaBoost, percent of random weight sets where it is first
+\newcommand{\adaThreshold}{0.12}  % AdaBoost, threshold chosen on the training rows
+\newcommand{\adaThresholdValMacroF}{0.664}  % AdaBoost, validation Macro-F1 at the chosen threshold
+\newcommand{\adaTestMacroF}{0.654}  % AdaBoost, test Macro-F1
+\newcommand{\adaTestAccuracy}{0.893}  % AdaBoost, test accuracy
+\newcommand{\adaTestAuc}{0.617}  % AdaBoost, test ROC-AUC
+\newcommand{\adaTestPrAuc}{0.263}  % AdaBoost, test PR-AUC
+\newcommand{\adaTestRecallBad}{0.250}  % AdaBoost, test recall of bad buys
+\newcommand{\adaTestPrecisionBad}{0.683}  % AdaBoost, test precision of bad buys
+\newcommand{\adaTestFBad}{0.366}  % AdaBoost, test F1 of bad buys
+\newcommand{\adaMissingZero}{0.664}  % AdaBoost, validation Macro-F1 with 0% of the cells set to missing
+\newcommand{\adaMissingFive}{0.633}  % AdaBoost, validation Macro-F1 with 5% of the cells set to missing
+\newcommand{\adaMissingFifteen}{0.569}  % AdaBoost, validation Macro-F1 with 15% of the cells set to missing
+\newcommand{\adaMissingThirty}{0.506}  % AdaBoost, validation Macro-F1 with 30% of the cells set to missing
+\newcommand{\gbFoldLow}{0.628}  % Gradient Boosting, lowest fold Macro-F1 in cross-validation
+\newcommand{\gbFoldHigh}{0.655}  % Gradient Boosting, highest fold Macro-F1 in cross-validation
+\newcommand{\gbMissingMeanLoss}{0.061}  % Gradient Boosting, mean loss of validation Macro-F1 over the damaged tables
+\newcommand{\gbMarginKept}{0.686}  % Gradient Boosting, share of the Macro-F1 margin over the dummy kept on the damaged tables
+\newcommand{\gbSelectionTotal}{0.687}  % Gradient Boosting, weighted total in the selection table
+\newcommand{\gbSelectionRank}{5}  % Gradient Boosting, rank in the selection table
+\newcommand{\gbWinShare}{0.0}  % Gradient Boosting, percent of random weight sets where it is first
+\newcommand{\gbThreshold}{0.24}  % Gradient Boosting, threshold chosen on the training rows
+\newcommand{\gbThresholdValMacroF}{0.677}  % Gradient Boosting, validation Macro-F1 at the chosen threshold
+\newcommand{\gbTestMacroF}{0.651}  % Gradient Boosting, test Macro-F1
+\newcommand{\gbTestAccuracy}{0.898}  % Gradient Boosting, test accuracy
+\newcommand{\gbTestAuc}{0.754}  % Gradient Boosting, test ROC-AUC
+\newcommand{\gbTestPrAuc}{0.447}  % Gradient Boosting, test PR-AUC
+\newcommand{\gbTestRecallBad}{0.230}  % Gradient Boosting, test recall of bad buys
+\newcommand{\gbTestPrecisionBad}{0.807}  % Gradient Boosting, test precision of bad buys
+\newcommand{\gbTestFBad}{0.358}  % Gradient Boosting, test F1 of bad buys
+\newcommand{\gbMissingZero}{0.661}  % Gradient Boosting, validation Macro-F1 with 0% of the cells set to missing
+\newcommand{\gbMissingFive}{0.642}  % Gradient Boosting, validation Macro-F1 with 5% of the cells set to missing
+\newcommand{\gbMissingFifteen}{0.606}  % Gradient Boosting, validation Macro-F1 with 15% of the cells set to missing
+\newcommand{\gbMissingThirty}{0.553}  % Gradient Boosting, validation Macro-F1 with 30% of the cells set to missing
+\newcommand{\lgbmFoldLow}{0.615}  % LightGBM, lowest fold Macro-F1 in cross-validation
+\newcommand{\lgbmFoldHigh}{0.665}  % LightGBM, highest fold Macro-F1 in cross-validation
+\newcommand{\lgbmMissingMeanLoss}{0.060}  % LightGBM, mean loss of validation Macro-F1 over the damaged tables
+\newcommand{\lgbmMarginKept}{0.690}  % LightGBM, share of the Macro-F1 margin over the dummy kept on the damaged tables
+\newcommand{\lgbmSelectionTotal}{0.703}  % LightGBM, weighted total in the selection table
+\newcommand{\lgbmSelectionRank}{4}  % LightGBM, rank in the selection table
+\newcommand{\lgbmWinShare}{0.4}  % LightGBM, percent of random weight sets where it is first
+\newcommand{\lgbmThreshold}{0.26}  % LightGBM, threshold chosen on the training rows
+\newcommand{\lgbmThresholdValMacroF}{0.655}  % LightGBM, validation Macro-F1 at the chosen threshold
+\newcommand{\lgbmTestMacroF}{0.650}  % LightGBM, test Macro-F1
+\newcommand{\lgbmTestAccuracy}{0.896}  % LightGBM, test accuracy
+\newcommand{\lgbmTestAuc}{0.739}  % LightGBM, test ROC-AUC
+\newcommand{\lgbmTestPrAuc}{0.427}  % LightGBM, test PR-AUC
+\newcommand{\lgbmTestRecallBad}{0.234}  % LightGBM, test recall of bad buys
+\newcommand{\lgbmTestPrecisionBad}{0.747}  % LightGBM, test precision of bad buys
+\newcommand{\lgbmTestFBad}{0.356}  % LightGBM, test F1 of bad buys
+\newcommand{\lgbmMissingZero}{0.661}  % LightGBM, validation Macro-F1 with 0% of the cells set to missing
+\newcommand{\lgbmMissingFive}{0.644}  % LightGBM, validation Macro-F1 with 5% of the cells set to missing
+\newcommand{\lgbmMissingFifteen}{0.603}  % LightGBM, validation Macro-F1 with 15% of the cells set to missing
+\newcommand{\lgbmMissingThirty}{0.555}  % LightGBM, validation Macro-F1 with 30% of the cells set to missing
+\newcommand{\bootAdaGbDifference}{0.003}  % AdaBoost minus Gradient Boosting, validation Macro-F1: observed difference
+\newcommand{\bootAdaGbLow}{-0.008}  % AdaBoost minus Gradient Boosting, validation Macro-F1: lower end of the bootstrap interval
+\newcommand{\bootAdaGbHigh}{0.014}  % AdaBoost minus Gradient Boosting, validation Macro-F1: upper end of the bootstrap interval
+\newcommand{\bootAdaGbShare}{67.8}  % AdaBoost minus Gradient Boosting, validation Macro-F1: percent of resamples with a positive difference
+\newcommand{\bootAdaLgbmDifference}{0.003}  % AdaBoost minus LightGBM, validation Macro-F1: observed difference
+\newcommand{\bootAdaLgbmLow}{-0.009}  % AdaBoost minus LightGBM, validation Macro-F1: lower end of the bootstrap interval
+\newcommand{\bootAdaLgbmHigh}{0.015}  % AdaBoost minus LightGBM, validation Macro-F1: upper end of the bootstrap interval
+\newcommand{\bootAdaLgbmShare}{69.2}  % AdaBoost minus LightGBM, validation Macro-F1: percent of resamples with a positive difference
+\newcommand{\bootAdaDtDifference}{0.005}  % AdaBoost minus Decision Tree, validation Macro-F1: observed difference
+\newcommand{\bootAdaDtLow}{-0.006}  % AdaBoost minus Decision Tree, validation Macro-F1: lower end of the bootstrap interval
+\newcommand{\bootAdaDtHigh}{0.017}  % AdaBoost minus Decision Tree, validation Macro-F1: upper end of the bootstrap interval
+\newcommand{\bootAdaDtShare}{82.0}  % AdaBoost minus Decision Tree, validation Macro-F1: percent of resamples with a positive difference
+\newcommand{\bootAdaLrDifference}{0.006}  % AdaBoost minus Logistic Regression, validation Macro-F1: observed difference
+\newcommand{\bootAdaLrLow}{-0.003}  % AdaBoost minus Logistic Regression, validation Macro-F1: lower end of the bootstrap interval
+\newcommand{\bootAdaLrHigh}{0.016}  % AdaBoost minus Logistic Regression, validation Macro-F1: upper end of the bootstrap interval
+\newcommand{\bootAdaLrShare}{90.5}  % AdaBoost minus Logistic Regression, validation Macro-F1: percent of resamples with a positive difference
+\newcommand{\bootAdaRfDifference}{0.007}  % AdaBoost minus Random Forest, validation Macro-F1: observed difference
+\newcommand{\bootAdaRfLow}{-0.004}  % AdaBoost minus Random Forest, validation Macro-F1: lower end of the bootstrap interval
+\newcommand{\bootAdaRfHigh}{0.019}  % AdaBoost minus Random Forest, validation Macro-F1: upper end of the bootstrap interval
+\newcommand{\bootAdaRfShare}{90.2}  % AdaBoost minus Random Forest, validation Macro-F1: percent of resamples with a positive difference
+\newcommand{\bootGbLgbmDifference}{0.000}  % Gradient Boosting minus LightGBM, validation Macro-F1: observed difference
+\newcommand{\bootGbLgbmLow}{-0.011}  % Gradient Boosting minus LightGBM, validation Macro-F1: lower end of the bootstrap interval
+\newcommand{\bootGbLgbmHigh}{0.011}  % Gradient Boosting minus LightGBM, validation Macro-F1: upper end of the bootstrap interval
+\newcommand{\bootGbLgbmShare}{52.0}  % Gradient Boosting minus LightGBM, validation Macro-F1: percent of resamples with a positive difference
+\newcommand{\bootGbDtDifference}{0.003}  % Gradient Boosting minus Decision Tree, validation Macro-F1: observed difference
+\newcommand{\bootGbDtLow}{-0.008}  % Gradient Boosting minus Decision Tree, validation Macro-F1: lower end of the bootstrap interval
+\newcommand{\bootGbDtHigh}{0.013}  % Gradient Boosting minus Decision Tree, validation Macro-F1: upper end of the bootstrap interval
+\newcommand{\bootGbDtShare}{69.2}  % Gradient Boosting minus Decision Tree, validation Macro-F1: percent of resamples with a positive difference
+\newcommand{\bootGbLrDifference}{0.004}  % Gradient Boosting minus Logistic Regression, validation Macro-F1: observed difference
+\newcommand{\bootGbLrLow}{-0.010}  % Gradient Boosting minus Logistic Regression, validation Macro-F1: lower end of the bootstrap interval
+\newcommand{\bootGbLrHigh}{0.017}  % Gradient Boosting minus Logistic Regression, validation Macro-F1: upper end of the bootstrap interval
+\newcommand{\bootGbLrShare}{70.4}  % Gradient Boosting minus Logistic Regression, validation Macro-F1: percent of resamples with a positive difference
+\newcommand{\bootGbRfDifference}{0.005}  % Gradient Boosting minus Random Forest, validation Macro-F1: observed difference
+\newcommand{\bootGbRfLow}{-0.005}  % Gradient Boosting minus Random Forest, validation Macro-F1: lower end of the bootstrap interval
+\newcommand{\bootGbRfHigh}{0.015}  % Gradient Boosting minus Random Forest, validation Macro-F1: upper end of the bootstrap interval
+\newcommand{\bootGbRfShare}{82.4}  % Gradient Boosting minus Random Forest, validation Macro-F1: percent of resamples with a positive difference
+\newcommand{\bootLgbmDtDifference}{0.002}  % LightGBM minus Decision Tree, validation Macro-F1: observed difference
+\newcommand{\bootLgbmDtLow}{-0.007}  % LightGBM minus Decision Tree, validation Macro-F1: lower end of the bootstrap interval
+\newcommand{\bootLgbmDtHigh}{0.012}  % LightGBM minus Decision Tree, validation Macro-F1: upper end of the bootstrap interval
+\newcommand{\bootLgbmDtShare}{69.4}  % LightGBM minus Decision Tree, validation Macro-F1: percent of resamples with a positive difference
+\newcommand{\bootLgbmLrDifference}{0.003}  % LightGBM minus Logistic Regression, validation Macro-F1: observed difference
+\newcommand{\bootLgbmLrLow}{-0.011}  % LightGBM minus Logistic Regression, validation Macro-F1: lower end of the bootstrap interval
+\newcommand{\bootLgbmLrHigh}{0.017}  % LightGBM minus Logistic Regression, validation Macro-F1: upper end of the bootstrap interval
+\newcommand{\bootLgbmLrShare}{68.0}  % LightGBM minus Logistic Regression, validation Macro-F1: percent of resamples with a positive difference
+\newcommand{\bootLgbmRfDifference}{0.004}  % LightGBM minus Random Forest, validation Macro-F1: observed difference
+\newcommand{\bootLgbmRfLow}{-0.006}  % LightGBM minus Random Forest, validation Macro-F1: lower end of the bootstrap interval
+\newcommand{\bootLgbmRfHigh}{0.015}  % LightGBM minus Random Forest, validation Macro-F1: upper end of the bootstrap interval
+\newcommand{\bootLgbmRfShare}{79.0}  % LightGBM minus Random Forest, validation Macro-F1: percent of resamples with a positive difference
+\newcommand{\bootDtLrDifference}{0.001}  % Decision Tree minus Logistic Regression, validation Macro-F1: observed difference
+\newcommand{\bootDtLrLow}{-0.013}  % Decision Tree minus Logistic Regression, validation Macro-F1: lower end of the bootstrap interval
+\newcommand{\bootDtLrHigh}{0.015}  % Decision Tree minus Logistic Regression, validation Macro-F1: upper end of the bootstrap interval
+\newcommand{\bootDtLrShare}{54.4}  % Decision Tree minus Logistic Regression, validation Macro-F1: percent of resamples with a positive difference
+\newcommand{\bootDtRfDifference}{0.002}  % Decision Tree minus Random Forest, validation Macro-F1: observed difference
+\newcommand{\bootDtRfLow}{-0.008}  % Decision Tree minus Random Forest, validation Macro-F1: lower end of the bootstrap interval
+\newcommand{\bootDtRfHigh}{0.012}  % Decision Tree minus Random Forest, validation Macro-F1: upper end of the bootstrap interval
+\newcommand{\bootDtRfShare}{65.7}  % Decision Tree minus Random Forest, validation Macro-F1: percent of resamples with a positive difference
+\newcommand{\bootLrRfDifference}{0.001}  % Logistic Regression minus Random Forest, validation Macro-F1: observed difference
+\newcommand{\bootLrRfLow}{-0.013}  % Logistic Regression minus Random Forest, validation Macro-F1: lower end of the bootstrap interval
+\newcommand{\bootLrRfHigh}{0.016}  % Logistic Regression minus Random Forest, validation Macro-F1: upper end of the bootstrap interval
+\newcommand{\bootLrRfShare}{55.5}  % Logistic Regression minus Random Forest, validation Macro-F1: percent of resamples with a positive difference
+\newcommand{\missingCellsZero}{7.1}  % percent of validation cells that are missing at rate 0% (cells missing in the data included)
+\newcommand{\selectedFlaggedZero}{3.7}  % selected model, percent of validation rows flagged as bad buys at rate 0%
+\newcommand{\missingCellsFive}{12.0}  % percent of validation cells that are missing at rate 5% (cells missing in the data included)
+\newcommand{\selectedFlaggedFive}{5.9}  % selected model, percent of validation rows flagged as bad buys at rate 5%
+\newcommand{\missingCellsFifteen}{21.8}  % percent of validation cells that are missing at rate 15% (cells missing in the data included)
+\newcommand{\selectedFlaggedFifteen}{11.2}  % selected model, percent of validation rows flagged as bad buys at rate 15%
+\newcommand{\missingCellsThirty}{36.4}  % percent of validation cells that are missing at rate 30% (cells missing in the data included)
+\newcommand{\selectedFlaggedThirty}{22.2}  % selected model, percent of validation rows flagged as bad buys at rate 30%
+\newcommand{\weightPerformance}{0.35}  % weight of the criterion 'Performance'
+\newcommand{\weightRobustness}{0.20}  % weight of the criterion 'Robustness'
+\newcommand{\weightInterpretability}{0.15}  % weight of the criterion 'Interpretability'
+\newcommand{\weightCost}{0.15}  % weight of the criterion 'Cost'
+\newcommand{\weightSimplicity}{0.15}  % weight of the criterion 'Simplicity'
+\newcommand{\candidateCount}{6}  % number of candidates in Question 5
+\newcommand{\rawColumns}{27}  % raw feature columns whose cells can be set to missing
+\newcommand{\bootstrapResamples}{10,000}  % number of bootstrap resamples
+\newcommand{\bootstrapConfidence}{95}  % confidence level of the bootstrap interval in percent
+\newcommand{\bootstrapPairs}{15}  % number of model pairs compared with the bootstrap
+\newcommand{\bootstrapPairsExcludingZero}{0}  % pairs whose bootstrap interval excludes zero
+\newcommand{\bootTopFirst}{AdaBoost}  % model with the highest validation Macro-F1
+\newcommand{\bootTopSecond}{Gradient Boosting}  % model with the second highest validation Macro-F1
+\newcommand{\bootTopDifference}{0.003}  % difference between the two highest validation Macro-F1 values
+\newcommand{\bootTopLow}{-0.008}  % lower end of the bootstrap interval of that difference
+\newcommand{\bootTopHigh}{0.014}  % upper end of the bootstrap interval of that difference
+\newcommand{\bootWidestFirst}{AdaBoost}  % first model of the pair with the largest observed difference
+\newcommand{\bootWidestSecond}{Random Forest}  % second model of the pair with the largest observed difference
+\newcommand{\bootWidestDifference}{0.007}  % largest observed difference in validation Macro-F1 between two candidates
+\newcommand{\bootWidestLow}{-0.004}  % lower end of the bootstrap interval of the largest difference
+\newcommand{\bootWidestHigh}{0.019}  % upper end of the bootstrap interval of the largest difference
+\newcommand{\bootWidestShare}{90.2}  % percent of resamples in which the first model of that pair is higher
+\newcommand{\rivalModel}{AdaBoost}  % strongest candidate on the validation rows other than the selected model
+\newcommand{\rivalDifference}{0.005}  % validation Macro-F1 of that model minus the selected model
+\newcommand{\rivalLow}{-0.006}  % lower end of the bootstrap interval of that difference
+\newcommand{\rivalHigh}{0.017}  % upper end of the bootstrap interval of that difference
+\newcommand{\rivalShare}{82.0}  % percent of resamples in which that model is above the selected model
+\newcommand{\randomWeightSets}{10,000}  % number of random weight sets in the sensitivity analysis
+\newcommand{\weightStep}{0.05}  % step of the weight grid in the sensitivity analysis
+\newcommand{\selectedModel}{Decision Tree}  % model selected by the selection table
+\newcommand{\selectedTotal}{0.919}  % selected model, weighted total
+\newcommand{\selectedWinShare}{99.6}  % selected model, percent of random weight sets where it is first
+\newcommand{\runnerUpModel}{Logistic Regression}  % model with the second highest weighted total
+\newcommand{\runnerUpTotal}{0.766}  % second highest weighted total
+\newcommand{\runnerUpWinShare}{0.0}  % second model, percent of random weight sets where it is first
+\newcommand{\equalWeightsFirst}{Decision Tree}  % model that is first with five equal weights
+\newcommand{\mostRobustModel}{Random Forest}  % candidate with the largest margin kept
+\newcommand{\mostRobustMarginKept}{0.709}  % largest margin kept
+\newcommand{\leastRobustModel}{AdaBoost}  % candidate with the smallest margin kept
+\newcommand{\leastRobustMarginKept}{0.520}  % smallest margin kept
+\newcommand{\selectedMarginKept}{0.705}  % selected model, margin kept
+\newcommand{\bestValModel}{AdaBoost}  % candidate with the highest validation Macro-F1
+\newcommand{\bestValMacroF}{0.664}  % highest validation Macro-F1 among the candidates
+\newcommand{\selectedCvMacroF}{0.639}  % selected model, CV Macro-F1
+\newcommand{\selectedValMacroF}{0.658}  % selected model, validation Macro-F1
+\newcommand{\selectedValRank}{4}  % selected model, rank by validation Macro-F1
+\newcommand{\selectedValRecallBad}{0.242}  % selected model, validation recall of bad buys
+\newcommand{\selectedValPrecisionBad}{0.799}  % selected model, validation precision of bad buys
+\newcommand{\selectedThreshold}{0.33}  % selected model, threshold chosen on the training rows
+\newcommand{\selectedThresholdValMacroF}{0.667}  % selected model, validation Macro-F1 at the chosen threshold
+\newcommand{\selectedThresholdValRecallBad}{0.315}  % selected model, validation recall of bad buys at the chosen threshold
+\newcommand{\selectedThresholdValPrecisionBad}{0.544}  % selected model, validation precision of bad buys at the chosen threshold
+\newcommand{\selectedTestMacroF}{0.649}  % selected model, test Macro-F1
+\newcommand{\selectedTestLow}{0.624}  % selected model, lower end of the bootstrap interval of the test Macro-F1
+\newcommand{\selectedTestHigh}{0.674}  % selected model, upper end of the bootstrap interval of the test Macro-F1
+\newcommand{\selectedTestMinusVal}{-0.009}  % selected model, test Macro-F1 minus validation Macro-F1
+\newcommand{\selectedTestRank}{5}  % selected model, rank by test Macro-F1
+\newcommand{\selectedTestAccuracy}{0.896}  % selected model, test accuracy
+\newcommand{\selectedTestAuc}{0.718}  % selected model, test ROC-AUC
+\newcommand{\selectedTestPrAuc}{0.402}  % selected model, test PR-AUC
+\newcommand{\selectedTestRecallBad}{0.234}  % selected model, test recall of bad buys
+\newcommand{\selectedTestPrecisionBad}{0.742}  % selected model, test precision of bad buys
+\newcommand{\bestTestModel}{Random Forest}  % candidate with the highest test Macro-F1
+\newcommand{\bestTestMacroF}{0.656}  % highest test Macro-F1 among the candidates
+\newcommand{\largestGapModel}{LightGBM}  % candidate with the largest absolute difference between test and validation Macro-F1
+\newcommand{\largestGap}{-0.011}  % that difference, test minus validation
+\newcommand{\dummyTestMacroF}{0.467}  % dummy baseline, test Macro-F1
+\newcommand{\dummyTestAccuracy}{0.877}  % dummy baseline, test accuracy
+\newcommand{\testRows}{4,000}  % number of test rows
+\newcommand{\testBadBuys}{492}  % number of bad buys in the test rows

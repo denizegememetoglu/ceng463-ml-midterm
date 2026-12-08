@@ -1,0 +1,60 @@
+\newcommand{\kickRows}{72,983}  % rows in the raw kick table
+\newcommand{\kickFeatures}{32}  % features in the raw kick table
+\newcommand{\kickNominal}{18}  % nominal features in the raw kick table
+\newcommand{\kickNumeric}{14}  % numeric features in the raw kick table
+\newcommand{\kickPositives}{8,976}  % bad buys in the raw kick table
+\newcommand{\kickPositiveShare}{12.3}  % bad-buy share in the raw table, percent
+\newcommand{\kickDuplicates}{0}  % exact duplicate rows in the raw kick table
+\newcommand{\wheelMissingRows}{3,174}  % rows with WheelType missing
+\newcommand{\wheelMissingShare}{4.3}  % rows with WheelType missing, percent
+\newcommand{\wheelMissingBadShare}{70.5}  % bad-buy share when WheelType is missing, percent
+\newcommand{\wheelPresentBadShare}{9.7}  % bad-buy share when WheelType is present, percent
+\newcommand{\wheelMissingShareOfBad}{24.9}  % share of all bad buys in rows with WheelType missing, percent
+\newcommand{\mmrZeroCells}{5,071}  % MMR price cells equal to 0
+\newcommand{\mmrOneCells}{257}  % MMR price cells equal to 1
+\newcommand{\mmrSmallestCorrelation}{0.85}  % smallest pairwise correlation among the eight MMR columns
+\newcommand{\kickBadShareFirstYear}{11.5}  % bad-buy share in 2009 purchases, percent
+\newcommand{\kickBadShareSecondYear}{13.0}  % bad-buy share in 2010 purchases, percent
+\newcommand{\splitRepeats}{1,000}  % repeated splits in the sampling comparison
+\newcommand{\stratifiedValMeanDev}{0.000}  % stratified sampling, mean absolute deviation of the validation bad-buy share, percentage points
+\newcommand{\stratifiedValMaxDev}{0.000}  % stratified sampling, largest absolute deviation of the validation bad-buy share, percentage points
+\newcommand{\randomValMeanDev}{0.371}  % random sampling, mean absolute deviation of the validation bad-buy share, percentage points
+\newcommand{\randomValMaxDev}{1.600}  % random sampling, largest absolute deviation of the validation bad-buy share, percentage points
+\newcommand{\randomValLowShare}{11.0}  % random sampling, lowest validation bad-buy share, percent
+\newcommand{\randomValHighShare}{13.9}  % random sampling, highest validation bad-buy share, percent
+\newcommand{\kickInputColumns}{29}  % feature columns that enter the preprocessing step
+\newcommand{\kickOutputColumns}{262}  % columns after preprocessing, fitted on the training rows
+\newcommand{\kickNumericColumns}{14}  % numeric columns after cleaning, with the two derived features
+\newcommand{\kickNominalColumns}{15}  % nominal columns after cleaning
+\newcommand{\kickIndicatorColumns}{10}  % missing-indicator columns
+\newcommand{\kickOneHotColumns}{238}  % one-hot columns
+\newcommand{\minFrequency}{50}  % smallest number of training rows for a level to keep its own one-hot column
+\newcommand{\unseenModelShare}{1.4}  % validation rows whose Model level is not in the training rows, percent
+\newcommand{\lrAblationAllMacroF}{0.646}  % Logistic Regression, all features, CV Macro-F1
+\newcommand{\lrAblationAllAuc}{0.738}  % Logistic Regression, all features, CV ROC-AUC
+\newcommand{\lrAblationNoWheelMacroF}{0.485}  % Logistic Regression, without wheeltype, CV Macro-F1
+\newcommand{\lrAblationNoWheelAuc}{0.675}  % Logistic Regression, without wheeltype, CV ROC-AUC
+\newcommand{\lrAblationNoDerivedMacroF}{0.645}  % Logistic Regression, without derived features, CV Macro-F1
+\newcommand{\lrAblationNoDerivedAuc}{0.737}  % Logistic Regression, without derived features, CV ROC-AUC
+\newcommand{\gbAblationAllMacroF}{0.639}  % Gradient Boosting, all features, CV Macro-F1
+\newcommand{\gbAblationAllAuc}{0.745}  % Gradient Boosting, all features, CV ROC-AUC
+\newcommand{\gbAblationNoWheelMacroF}{0.478}  % Gradient Boosting, without wheeltype, CV Macro-F1
+\newcommand{\gbAblationNoWheelAuc}{0.675}  % Gradient Boosting, without wheeltype, CV ROC-AUC
+\newcommand{\gbAblationNoDerivedMacroF}{0.641}  % Gradient Boosting, without derived features, CV Macro-F1
+\newcommand{\gbAblationNoDerivedAuc}{0.742}  % Gradient Boosting, without derived features, CV ROC-AUC
+\newcommand{\leakValidMacroF}{0.646}  % leakage demonstration, valid pipeline, CV Macro-F1
+\newcommand{\leakValidAuc}{0.738}  % leakage demonstration, valid pipeline, CV ROC-AUC
+\newcommand{\leakLowNoiseMacroF}{0.967}  % INVALID pipeline at the lowest noise level, CV Macro-F1
+\newcommand{\leakLowNoiseAuc}{0.998}  % INVALID pipeline at the lowest noise level, CV ROC-AUC
+\newcommand{\leakUnitNoiseMacroF}{0.686}  % INVALID pipeline at noise sd 1, CV Macro-F1
+\newcommand{\leakUnitNoiseAuc}{0.841}  % INVALID pipeline at noise sd 1, CV ROC-AUC
+\newcommand{\leakHighNoiseMacroF}{0.641}  % INVALID pipeline at the highest noise level, CV Macro-F1
+\newcommand{\leakHighNoiseAuc}{0.747}  % INVALID pipeline at the highest noise level, CV ROC-AUC
+\newcommand{\kickSampleRows}{20,000}  % rows in the stratified subsample
+\newcommand{\kickTrainRows}{12,000}  % training rows
+\newcommand{\kickValRows}{4,000}  % validation rows
+\newcommand{\kickTestRows}{4,000}  % test rows
+\newcommand{\kickTrainPositives}{1,476}  % bad buys in the training rows
+\newcommand{\kickValPositives}{492}  % bad buys in the validation rows
+\newcommand{\kickTestPositives}{492}  % bad buys in the test rows
+\newcommand{\seed}{343031001}  % random seed used for every random step

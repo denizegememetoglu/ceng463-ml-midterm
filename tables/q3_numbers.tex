@@ -1,0 +1,82 @@
+\newcommand{\scRows}{21,263}  % rows in the raw superconductivity table
+\newcommand{\scFeatures}{81}  % features in the superconductivity table
+\newcommand{\scMissingCells}{0}  % missing cells in the superconductivity table
+\newcommand{\scDuplicates}{66}  % exact duplicate rows that are dropped
+\newcommand{\scVectors}{15,170}  % distinct feature vectors
+\newcommand{\scSharedRows}{8,511}  % rows that share their feature vector with another row
+\newcommand{\scConflictGroups}{2,374}  % groups with equal features and different targets
+\newcommand{\scConflictMedian}{2.3}  % median target range inside these groups, kelvin
+\newcommand{\scTargetMean}{34.4}  % mean critical temperature, kelvin
+\newcommand{\scTargetMedian}{20.0}  % median critical temperature, kelvin
+\newcommand{\scTargetMax}{185.0}  % largest critical temperature, kelvin
+\newcommand{\scBelowTenShare}{36.3}  % rows below 10 K, percent
+\newcommand{\scUpperFence}{149.5}  % upper fence of the box-plot rule for the target, kelvin
+\newcommand{\scTargetOutliers}{1}  % rows above the upper fence
+\newcommand{\scExtremeRows}{804}  % rows with a feature beyond five standard deviations
+\newcommand{\scPairsAboveNinety}{74}  % feature pairs with absolute correlation above 0.9
+\newcommand{\scPairsAboveNinetyFive}{30}  % feature pairs with absolute correlation above 0.95
+\newcommand{\regDummyCvRmse}{34.5}  % Dummy, CV RMSE of the selected setting, kelvin
+\newcommand{\regDummyCvRmseSd}{1.4}  % Dummy, standard deviation of CV RMSE over folds, kelvin
+\newcommand{\regDummyValMae}{29.0}  % Dummy, validation MAE, kelvin
+\newcommand{\regDummyValRmse}{33.6}  % Dummy, validation RMSE, kelvin
+\newcommand{\regDummyValRSquared}{-0.001}  % Dummy, validation R squared
+\newcommand{\regOlsCvRmse}{17.7}  % OLS, CV RMSE of the selected setting, kelvin
+\newcommand{\regOlsCvRmseSd}{0.4}  % OLS, standard deviation of CV RMSE over folds, kelvin
+\newcommand{\regOlsValMae}{13.7}  % OLS, validation MAE, kelvin
+\newcommand{\regOlsValRmse}{18.2}  % OLS, validation RMSE, kelvin
+\newcommand{\regOlsValRSquared}{0.707}  % OLS, validation R squared
+\newcommand{\regRidgeCvRmse}{17.7}  % Ridge, CV RMSE of the selected setting, kelvin
+\newcommand{\regRidgeCvRmseSd}{0.4}  % Ridge, standard deviation of CV RMSE over folds, kelvin
+\newcommand{\regRidgeValMae}{13.7}  % Ridge, validation MAE, kelvin
+\newcommand{\regRidgeValRmse}{18.2}  % Ridge, validation RMSE, kelvin
+\newcommand{\regRidgeValRSquared}{0.707}  % Ridge, validation R squared
+\newcommand{\regLassoCvRmse}{17.7}  % Lasso, CV RMSE of the selected setting, kelvin
+\newcommand{\regLassoCvRmseSd}{0.4}  % Lasso, standard deviation of CV RMSE over folds, kelvin
+\newcommand{\regLassoValMae}{13.7}  % Lasso, validation MAE, kelvin
+\newcommand{\regLassoValRmse}{18.2}  % Lasso, validation RMSE, kelvin
+\newcommand{\regLassoValRSquared}{0.707}  % Lasso, validation R squared
+\newcommand{\regTreeCvRmse}{13.0}  % Decision Tree, CV RMSE of the selected setting, kelvin
+\newcommand{\regTreeCvRmseSd}{0.3}  % Decision Tree, standard deviation of CV RMSE over folds, kelvin
+\newcommand{\regTreeValMae}{7.9}  % Decision Tree, validation MAE, kelvin
+\newcommand{\regTreeValRmse}{13.0}  % Decision Tree, validation RMSE, kelvin
+\newcommand{\regTreeValRSquared}{0.851}  % Decision Tree, validation R squared
+\newcommand{\scKeptRows}{21,197}  % rows after dropping exact duplicates
+\newcommand{\scTrainRows}{12,739}  % training rows, regression
+\newcommand{\scValRows}{4,104}  % validation rows, regression
+\newcommand{\scTestRows}{4,354}  % test rows, regression
+\newcommand{\scTrainGroups}{9,102}  % groups in the training rows
+\newcommand{\ridgeAlpha}{0.1}  % selected Ridge alpha
+\newcommand{\lassoAlpha}{0.001}  % selected Lasso alpha
+\newcommand{\lassoNonZero}{78}  % non-zero Lasso coefficients at the selected alpha
+\newcommand{\lassoZero}{3}  % Lasso coefficients equal to zero at the selected alpha
+\newcommand{\olsLargestCoefficient}{114.9}  % largest absolute OLS coefficient, kelvin per standard deviation
+\newcommand{\ridgeLargestCoefficient}{106.0}  % largest absolute Ridge coefficient, kelvin per standard deviation
+\newcommand{\lassoLargestCoefficient}{94.9}  % largest absolute Lasso coefficient, kelvin per standard deviation
+\newcommand{\treeDepth}{18}  % selected maximum depth of the regression tree
+\newcommand{\treeLeaf}{20}  % selected minimum samples per leaf of the regression tree
+\newcommand{\treeCurveBestDepth}{11}  % depth with the lowest validation-fold RMSE when min_samples_leaf is 1
+\newcommand{\treeCurveBestRmse}{13.6}  % validation-fold RMSE at that depth, kelvin
+\newcommand{\treeCurveDeepTrainRmse}{4.1}  % training-fold RMSE at depth 30 with min_samples_leaf 1, kelvin
+\newcommand{\treeCurveDeepValRmse}{13.8}  % validation-fold RMSE at depth 30 with min_samples_leaf 1, kelvin
+\newcommand{\treeCurveStumpTrainRmse}{23.6}  % training-fold RMSE at depth 1, kelvin
+\newcommand{\treeCurveStumpValRmse}{23.6}  % validation-fold RMSE at depth 1, kelvin
+\newcommand{\regOlsRandomCvRmse}{17.5}  % OLS, CV RMSE with random folds, kelvin
+\newcommand{\regTreeRandomCvRmse}{12.9}  % decision tree with the selected setting, CV RMSE with random folds, kelvin
+\newcommand{\regDeepTreeGroupedCvRmse}{13.8}  % decision tree without depth limit, CV RMSE with grouped folds, kelvin
+\newcommand{\regDeepTreeRandomCvRmse}{13.1}  % decision tree without depth limit, CV RMSE with random folds, kelvin
+\newcommand{\regLargestResidual}{106.9}  % largest absolute validation residual of the best model, kelvin
+\newcommand{\regDummyTestMae}{29.6}  % Dummy, test MAE, kelvin
+\newcommand{\regDummyTestRmse}{34.2}  % Dummy, test RMSE, kelvin
+\newcommand{\regDummyTestRSquared}{-0.000}  % Dummy, test R squared
+\newcommand{\regOlsTestMae}{13.4}  % OLS, test MAE, kelvin
+\newcommand{\regOlsTestRmse}{17.8}  % OLS, test RMSE, kelvin
+\newcommand{\regOlsTestRSquared}{0.730}  % OLS, test R squared
+\newcommand{\regRidgeTestMae}{13.4}  % Ridge, test MAE, kelvin
+\newcommand{\regRidgeTestRmse}{17.8}  % Ridge, test RMSE, kelvin
+\newcommand{\regRidgeTestRSquared}{0.730}  % Ridge, test R squared
+\newcommand{\regLassoTestMae}{13.4}  % Lasso, test MAE, kelvin
+\newcommand{\regLassoTestRmse}{17.8}  % Lasso, test RMSE, kelvin
+\newcommand{\regLassoTestRSquared}{0.730}  % Lasso, test R squared
+\newcommand{\regTreeTestMae}{8.2}  % Decision Tree, test MAE, kelvin
+\newcommand{\regTreeTestRmse}{13.7}  % Decision Tree, test RMSE, kelvin
+\newcommand{\regTreeTestRSquared}{0.839}  % Decision Tree, test R squared

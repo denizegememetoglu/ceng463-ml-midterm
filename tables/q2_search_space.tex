@@ -1,0 +1,14 @@
+\begin{tabular}{lllll}
+\toprule
+Model & Estimator & Setting & Values & Selected \\
+\midrule
+Logistic Regression & LogisticRegression & C & 0.001, 0.01, 0.1, 1, 10, 100 & 1 \\
+Logistic Regression & LogisticRegression & class\_weight & none, balanced & none \\
+Naive Bayes & GaussianNB & var\_smoothing & 1e-09, 1e-07, 1e-05, 0.001, 0.1, 1, 10 & 0.1 \\
+Naive Bayes & BernoulliNB & alpha & 0.01, 0.1, 1, 10 & - \\
+Naive Bayes & BernoulliNB & numeric\_bins & 5, 10 & - \\
+k-NN & KNeighborsClassifier & n\_neighbors & 1, 3, 5, 11, 21, 51, 101 & 1 \\
+k-NN & KNeighborsClassifier & weights & uniform, distance & uniform \\
+k-NN & KNeighborsClassifier & metric & manhattan, euclidean & manhattan \\
+\bottomrule
+\end{tabular}

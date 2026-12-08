@@ -1,0 +1,12 @@
+\begin{tabular}{lrrccc}
+\toprule
+Model & Settings tried & Training folds Macro-F1 & Macro-F1 & ROC-AUC & Accuracy \\
+\midrule
+Logistic Regression & 1 & 0.651 & 0.646 $\pm$ 0.014 & 0.738 $\pm$ 0.010 & 0.894 $\pm$ 0.003 \\
+Decision Tree & 270 & 0.640 & 0.639 $\pm$ 0.011 & 0.696 $\pm$ 0.022 & 0.896 $\pm$ 0.002 \\
+Random Forest & 96 & 0.852 & 0.645 $\pm$ 0.012 & 0.730 $\pm$ 0.020 & 0.897 $\pm$ 0.003 \\
+AdaBoost & 24 & 0.650 & 0.650 $\pm$ 0.010 & 0.614 $\pm$ 0.008 & 0.893 $\pm$ 0.003 \\
+Gradient Boosting & 24 & 0.657 & 0.639 $\pm$ 0.011 & 0.746 $\pm$ 0.013 & 0.896 $\pm$ 0.003 \\
+LightGBM & 24 & 0.681 & 0.642 $\pm$ 0.018 & 0.731 $\pm$ 0.007 & 0.894 $\pm$ 0.005 \\
+\bottomrule
+\end{tabular}

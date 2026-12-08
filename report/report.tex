@@ -1,0 +1,1640 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{adjustbox}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../figures/}}
+
+% Result numbers. Each file is written by one notebook, one LaTeX command per number.
+\input{../tables/q1_numbers}
+\input{../tables/q2_numbers}
+\input{../tables/q3_numbers}
+\input{../tables/q4_numbers}
+\input{../tables/q5_numbers}
+
+% Link of the public repository.
+\newcommand{\repolink}{https://github.com/denizegememetoglu/ceng463-ml-midterm}
+
+% Names of columns, settings and files.
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+% A model name taken from the numbers files, written in lower case inside a sentence.
+\makeatletter
+\newcommand{\lcmodel}[1]{%
+  \edef\lc@name{#1}%
+  \def\lc@test{LightGBM}%
+  \ifx\lc@name\lc@test LightGBM\else
+    \def\lc@test{AdaBoost}%
+    \ifx\lc@name\lc@test AdaBoost\else
+      \expandafter\MakeLowercase\expandafter{\lc@name}%
+    \fi
+  \fi}
+\makeatother
+% A saved table, shrunk only when it is wider than the column or the page.
+\newcommand{\coltable}[1]{{\setlength{\tabcolsep}{4pt}\adjustbox{max width=\columnwidth}{\input{../tables/#1}}}}
+\newcommand{\widetable}[1]{{\setlength{\tabcolsep}{5pt}\adjustbox{max width=\textwidth}{\input{../tables/#1}}}}
+
+% Float placement: the report has many tables and figures.
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{3}
+\setcounter{totalnumber}{5}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\dblfloatpagefraction}{0.8}
+% Pages that hold only tables and figures are filled from the top.
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{14pt plus 2pt minus 2pt}
+\setlength{\@dblfptop}{0pt}
+\setlength{\@dblfpsep}{14pt plus 2pt minus 2pt}
+\makeatother
+
+\begin{document}
+
+\title{CENG 463 Take-Home Midterm: Classification, Regression and Model Selection on Two Public Datasets}
+
+\author{\IEEEauthorblockN{Deniz Ege Memeto\u{g}lu}
+\IEEEauthorblockA{Student ID 343031001\\
+CENG 463 Machine Learning, Fall 2026-27\\
+Take-Home Midterm Examination}}
+
+\maketitle
+
+\begin{abstract}
+This report answers the five questions of the take-home midterm on two public datasets.
+The classification task asks whether a used car bought at an auction is a bad buy.
+The regression task predicts the critical temperature of a superconductor.
+Every model sits behind a preprocessing pipeline that is fitted on training rows only, and every choice is made with cross-validation or with the validation rows.
+On the car data the six final candidates end up close to each other.
+Their validation Macro-F1 lies between \rfTreeValMacroF{} and \bestValMacroF, against \dummyValMacroF{} for the majority baseline, and the bootstrap intervals of all pairwise differences contain zero.
+A selection table with five criteria picks the \lcmodel{\selectedModel}, which reaches a Macro-F1 of \selectedTestMacroF{} on the held-out test rows.
+Almost all bad buys that the models find are found through one field, the empty wheel type, so the scores depend on how this field is recorded.
+On the superconductor data a decision tree has a test RMSE of \regTreeTestRmse~K, against \regOlsTestRmse~K for the linear models.
+\end{abstract}
+
+\section{Introduction, Research Questions, and Datasets}
+
+A machine-learning result can be trusted only when the data pipeline and the evaluation protocol are correct.
+This report follows one protocol from the raw tables to a final model choice.
+It covers data preparation, classification, regression, tree ensembles and model selection, in the order of the five exam questions \cite{exam}.
+
+\subsection{Research questions}
+
+Each exam question is read as one research question.
+
+\begin{enumerate}
+\item How much can a wrong pipeline change a reported score, and which controls prevent this?
+\item How do logistic regression, Naive Bayes and k-nearest neighbours behave on an imbalanced task, and which rows do they get wrong?
+\item How do model complexity and regularisation change the error of a regression model on materials it has not seen?
+\item What do bagging and boosting add to a single decision tree, and what do they cost in time and in readability?
+\item Which classifier is the best choice when score, robustness, readability and cost are weighed together?
+\end{enumerate}
+
+\subsection{Datasets}
+
+Table~\ref{tab:datasets} gives the two datasets.
+Questions 1, 2, 4 and 5 share the classification data and one fixed split, so they form a single study.
+Question 3 needs a numeric target and uses a second dataset.
+
+The classification data is the Carvana ``kick'' table \cite{openml-kick}.
+It comes from the Kaggle competition ``Don't Get Kicked!'' \cite{kaggle-kick}.
+A dealer buys used cars at auctions, and some of them turn out to be bad buys.
+The target \code{IsBadBuy} marks these cars.
+The raw table is large, so a stratified subsample of \kickSampleRows{} rows is used in all experiments.
+The size was reduced once and for all models in the same way, and no comparison was dropped.
+
+The regression data is the Superconductivity table \cite{uci-supercon}.
+Each row is a superconducting material, described by \scFeatures{} numeric features that are computed from its chemical formula.
+The target is the critical temperature in kelvin, the temperature below which the material is superconducting.
+
+The code, the executed notebooks and all saved tables and figures are in a public repository: \url{\repolink}.
+
+\begin{table}[t]
+\caption{The two datasets of the study}
+\label{tab:datasets}
+\centering
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & Classification & Regression \\
+\midrule
+Dataset & Carvana ``kick'' & Superconductivity \\
+Source & OpenML 41162 & UCI 464 \\
+One row & a car bought at auction & a superconductor \\
+Target & \code{IsBadBuy}, 0 or 1 & \code{critical_temp}, kelvin \\
+Raw rows & \kickRows & \scRows \\
+Features & \kickFeatures & \scFeatures \\
+Rows used & \kickSampleRows & \scKeptRows \\
+Questions & 1, 2, 4, 5 & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Data Audit, Preprocessing, and Leakage Controls}
+
+\subsection{Audit of the classification data}
+
+The raw kick table has \kickRows{} rows and \kickFeatures{} features.
+Of these, \kickNominal{} are nominal and \kickNumeric{} are numeric.
+Only \kickPositiveShare\% of the cars are bad buys, so the classes are far from balanced.
+Table~\ref{tab:audit} lists every finding of the audit next to the action taken.
+The table has no exact duplicate rows.
+
+\begin{table*}[t]
+\caption{Audit of the raw kick table. All counts refer to the \kickRows{} raw rows.}
+\label{tab:audit}
+\centering
+\footnotesize
+\input{../tables/q1_audit}
+\end{table*}
+
+The finding with the largest effect on the later sections concerns \code{WheelType}.
+This field is empty in \wheelMissingShare\% of the rows, and these rows are not like the others.
+The bad-buy share is \wheelMissingBadShare\% when the field is empty and \wheelPresentBadShare\% when it is filled.
+The \wheelMissingRows{} rows with an empty field hold \wheelMissingShareOfBad\% of all bad buys.
+The data do not say why the field is empty.
+It may be filled in less often for cars that were later returned.
+In that case the gap would come from the outcome itself, and a dealer would not have this signal on the day of the purchase.
+I kept the column and treated the empty value as a level of its own, but I report results with and without it.
+
+Some columns repeat others.
+\code{WheelTypeID} repeats \code{WheelType}, and \code{VehYear} repeats \code{VehicleAge}, so one column of each pair was dropped.
+The eight MMR price columns are also close to each other, with a smallest pairwise correlation of \mmrSmallestCorrelation.
+They were kept, and their effect on feature importance is studied in Section~\ref{sec:importance}.
+
+Some values are only placeholders.
+In the price columns, \mmrZeroCells{} cells are 0 and \mmrOneCells{} cells are 1.
+A car does not cost one dollar, so these cells were set to missing.
+Nominal columns with very many levels are a related problem.
+The zip code and the buyer number were dropped, and rare levels of the other columns are merged by the pipeline.
+
+The purchase date was dropped as well.
+The bad-buy share was \kickBadShareFirstYear\% for purchases in 2009 and \kickBadShareSecondYear\% in 2010, so the data drift over time.
+The split in this study is random, and Section~\ref{sec:limits} comes back to this point.
+
+\subsection{Cleaning and derived features}
+
+The cleaning rules of Table~\ref{tab:audit} look at one row at a time.
+They use no statistic of other rows, so they can run before the split without any leakage.
+Two features are derived in the same way, row by row.
+The first, \code{CostToMarket}, relates what the dealer paid to the average auction price of the car.
+The second, \code{OdoPerYear}, is the mileage per year of age.
+After cleaning, \kickInputColumns{} columns enter the models: \kickNumericColumns{} numeric and \kickNominalColumns{} nominal.
+
+\subsection{Preprocessing pipeline}
+\label{sec:pipeline}
+
+All preprocessing that learns something from data is in one \code{ColumnTransformer} (Table~\ref{tab:pipeline}).
+It is the first step of every model pipeline.
+A pipeline is fitted as a whole, so the transformer only sees the rows the model is trained on.
+In cross-validation these are the training folds.
+
+\begin{table*}[t]
+\caption{Blocks of the preprocessing step, fitted on the \kickTrainRows{} training rows}
+\label{tab:pipeline}
+\centering
+\footnotesize
+\widetable{q1_pipeline}
+\end{table*}
+
+For numeric columns, a missing cell gets the median of the training rows, and then the column is standardised.
+Each numeric column with missing cells also gets a 0/1 indicator, so the model can still see that the value was absent.
+For nominal columns, a missing value becomes one more level, and the levels are one-hot encoded.
+A level with fewer than \minFrequency{} training rows is merged into a shared ``infrequent'' level.
+A level that appears only after training goes to the same shared level and raises no error.
+This case is real: \unseenModelShare\% of the validation rows have a \code{Model} value that no training row has.
+The fitted step turns the \kickInputColumns{} input columns into \kickOutputColumns{} model columns.
+
+The model families do not need the same steps.
+Logistic regression needs scaling, because its penalty acts on the size of the coefficients.
+k-NN needs it even more, because the columns with the largest spread decide the distance.
+Gaussian Naive Bayes fits one mean and one variance for each column, so scaling changes little for it.
+It has a different problem: one-hot columns are far from bell-shaped.
+For this reason a Bernoulli variant on binned inputs was also tried.
+Trees split on the order of the values and do not need scaling at all.
+They still receive the same encoded table, so that all models are compared on the same inputs.
+
+\subsection{Audit of the regression data}
+
+The superconductivity table has \scRows{} rows and no missing cell.
+It has \scDuplicates{} exact duplicate rows, which were dropped.
+A less visible problem is that \scSharedRows{} rows share their full feature vector with at least one other row.
+These are repeated measurements of the same material.
+In \scConflictGroups{} such groups the target is not the same in all rows, with a median range of \scConflictMedian~K inside a group.
+A model can therefore never reach zero error on this table.
+
+The target is skewed to the right (Fig.~\ref{fig:target}).
+Its mean is \scTargetMean~K and its median is \scTargetMedian~K, and \scBelowTenShare\% of the rows lie below 10~K.
+The box-plot rule puts the upper fence at \scUpperFence~K, and \scTargetOutliers{} row lies above it.
+On the feature side, \scExtremeRows{} rows have at least one value more than five standard deviations from the mean.
+No row was removed for this reason, since nothing shows that these values are recording errors.
+
+Many features are close copies of each other.
+There are \scPairsAboveNinety{} feature pairs with an absolute correlation above 0.9 and \scPairsAboveNinetyFive{} pairs above 0.95.
+Table~\ref{tab:pairs} shows the five strongest pairs.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{q3_target}
+\caption{Distribution of the critical temperature in the superconductivity table.}
+\label{fig:target}
+\end{figure}
+
+\begin{table}[t]
+\caption{The five most correlated feature pairs of the superconductivity table}
+\label{tab:pairs}
+\centering
+\footnotesize
+\coltable{q3_correlated_pairs}
+\end{table}
+
+\subsection{Leakage controls}
+\label{sec:controls}
+
+The study uses the following controls.
+
+\begin{itemize}
+\item The parts are fixed before anything is fitted. Only the row-by-row cleaning runs before the split.
+\item Imputation, scaling and encoding live inside the pipeline, so each cross-validation fit learns them again from its own training folds.
+\item Oversampling and class weights change the training rows only. Validation rows are never resampled.
+\item The decision threshold is chosen from out-of-fold predictions on the training rows.
+\item In the regression task, rows with the same feature vector stay in the same part and in the same fold.
+\item The test rows are read only in the last cell group of notebooks 3 and 5, after all settings are frozen.
+\item One seed, \seed{}, drives every random step.
+\end{itemize}
+
+\subsection{Failure modes that running code does not show}
+\label{sec:failures}
+
+A notebook can run without any error and still report numbers that mean nothing.
+Five cases of this kind apply to this study.
+
+The first is a statistic that is computed from all rows.
+If medians, scales or level counts are computed before the split, the validation rows shape the features of the training rows.
+The gain is often small, but the score is no longer an estimate for new data.
+
+The second is a feature that is not known at the time of the prediction.
+Section~\ref{sec:leakresult} builds such a column on purpose.
+In real tables it is harder to see, and the empty \code{WheelType} field may be a mild form of it.
+
+The third is the same object on both sides of a split.
+The superconductivity table repeats materials.
+With ordinary random folds, a model can be tested on a row that it has already seen under another index.
+
+The fourth is a choice that is made with the test rows.
+Every decision that looks at test scores turns the test part into a second validation part.
+The final number then has an upward bias that cannot be measured.
+
+The fifth is a split that ignores time.
+A random split mixes purchases of 2009 and 2010.
+A dealer would use the model on future cars, so the random split is likely to be too kind.
+
+\section{Methods and Experimental Design}
+
+Fig.~\ref{fig:protocol} shows the order of the steps and the rows that each step may use.
+The five parts below follow the five questions.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{q1_protocol}
+\caption{Experimental protocol. Each step may use only the rows named in its box.}
+\label{fig:protocol}
+\end{figure*}
+
+\subsection{Question 1: partitions and leakage demonstration}
+
+From the cleaned table I drew one stratified subsample of \kickSampleRows{} rows.
+It was cut into a training part (60\%), a validation part (20\%) and a test part (20\%).
+To compare stratified with ordinary random sampling, the same cut was repeated \splitRepeats{} times with new seeds, once in each way.
+In each repeat I measured how far the bad-buy share of a part lies from that of the whole subsample.
+
+The leakage demonstration compares the valid pipeline with one procedure that is marked INVALID everywhere.
+Its extra column is the label itself with Gaussian noise added on top.
+No real system could have such a column, since the label is unknown on the day a car is bought.
+The standard deviation of the noise goes from 0.25 to 4, so the column moves from an almost exact copy of the label to almost pure noise.
+Both procedures use logistic regression and the same five folds.
+The column exists only in this demonstration.
+
+\subsection{Question 2: basic classifiers}
+
+Four classifiers are trained: a majority-class dummy, logistic regression, Naive Bayes and k-NN.
+Naive Bayes is tried in two forms.
+The Gaussian form works on the shared encoded table.
+The Bernoulli form expects binary inputs.
+For this form each numeric column is first binned by quantiles, and the bins are one-hot encoded.
+The choice between the two forms is part of the tuning.
+
+All models are scored with accuracy, Macro-F1 and the precision, recall and F1 of each class.
+ROC-AUC and PR-AUC are computed from the predicted probabilities, with PR-AUC taken as average precision.
+The default rule calls a car a bad buy from a predicted probability of 0.5 upwards.
+
+Class imbalance is studied with two controlled changes, while the tuned settings stay fixed.
+Class weights give both classes the same total weight in the loss of logistic regression.
+Oversampling draws bad-buy rows of the training part again, with replacement, until both classes have the same size.
+The oversampled set has \oversampledRows{} rows and is the same for all three models.
+
+The error analysis uses the tuned logistic regression.
+Its score is a sum with one term for each input column, so each wrong prediction can be traced to the columns that pushed it the wrong way.
+
+\subsection{Question 3: regression}
+
+The baseline is a dummy that always answers with the mean of the training targets.
+The linear models are ordinary least squares (OLS), Ridge and Lasso, and the nonlinear model is a decision tree.
+Every one of them runs inside a pipeline that standardises the features first.
+The scaler is needed for Ridge and Lasso, whose penalty depends on the size of the coefficients.
+The target is not transformed, so every error is in kelvin.
+
+Model complexity is varied through the depth of the tree, from 1 to 30.
+Regularisation is studied through the penalty weight \code{alpha} of Ridge and Lasso.
+For every \code{alpha} the coefficients are recorded, which gives the coefficient paths.
+The residuals of the best model are then inspected by temperature range and row by row.
+
+\subsection{Question 4: trees and ensembles}
+
+A single decision tree, a random forest, AdaBoost and gradient boosting are trained on the kick data.
+LightGBM is added as a second gradient boosting library.
+The strongest model of Question 2 is carried along as the reference and is scored again with the same code.
+
+For the single tree, Gini impurity and entropy are compared setting by setting.
+The tree is kept small by three controls: a depth limit, a lower bound on the rows per leaf, and cost-complexity pruning (\code{ccp_alpha}).
+A tree of depth 3 is drawn and its paths are read as rules.
+The forest grid covers how many trees are grown, how deep they may go and what share of the columns each split may try.
+The boosting grids cover the number of trees and the learning rate.
+
+Fit time and prediction time are measured for the whole pipeline on one core, as the median of \timingRepeats{} repeats.
+Feature importance is measured in two ways.
+The built-in importance of a tree model is the total drop of the split criterion that a column brings on the training rows.
+Permutation importance shuffles one input column of the validation rows and records the drop of the score, as the mean of \permutationRepeats{} shuffles.
+The eight MMR columns are also shuffled together.
+
+\subsection{Question 5: robustness, uncertainty and selection}
+
+The \candidateCount{} candidates are logistic regression and the five tree models, with the settings frozen in Questions 2 and 4.
+
+For the robustness study I assume that a car record can reach the model with some fields left empty.
+To copy this, every cell in the \rawColumns{} raw feature columns of the validation part is deleted with one fixed probability.
+Three rates are used: 5\%, 15\% and 30\%.
+After the deletion, \code{CostToMarket} and \code{OdoPerYear} are recomputed, so they are empty whenever one of their inputs is.
+One table of random numbers decides which cells are removed, so all models get the same damaged rows, and a cell that is missing at a low rate is also missing at a higher one.
+The models are fitted once on the clean training rows and are not fitted again.
+
+For the uncertainty, the difference in validation Macro-F1 between two models is given a paired bootstrap interval.
+The sampling unit is one validation row.
+Each of the \bootstrapResamples{} resamples draws \kickValRows{} rows with replacement and scores both models on the same rows.
+The interval is the central \bootstrapConfidence\% of the differences.
+
+For the selection, five criteria are scored from 0 to 1 and combined with weights that are fixed before the totals are computed.
+The weights are then varied to see whether the choice changes.
+
+The final test comes last.
+After the settings, the decision rule, the weights and the selected model are frozen, all candidates predict the test rows once.
+
+\section{Validation Scheme, Tuning Grids, Random Seeds, and Computing Environment}
+
+\subsection{Validation scheme}
+
+Table~\ref{tab:partitions} gives the exact sizes of the classification parts.
+The \kickTrainRows{} training rows are used for fitting and for five-fold stratified cross-validation.
+The \kickValRows{} validation rows are used to compare tuned models and for all error, robustness and bootstrap studies.
+The \kickTestRows{} test rows are used once, in Section~\ref{sec:final}.
+With the 60/20/20 cut, the validation part holds \kickValPositives{} bad buys and the test part the same number.
+This is enough to estimate the recall and the precision of the small class, and the training part is still large enough for five folds.
+The split is stratified, because the comparison in Section~\ref{sec:leakresult} shows that a random split can shift the bad-buy share by more than one percentage point.
+
+\begin{table}[t]
+\caption{Parts of the kick data}
+\label{tab:partitions}
+\centering
+\footnotesize
+\coltable{q1_partitions}
+\end{table}
+
+Classifiers are selected by Macro-F1, which averages the F1 of the good-buy class and the F1 of the bad-buy class without weights.
+Within one model, the setting with the highest average Macro-F1 over the five folds wins.
+A tie is broken by grid order: the earlier setting stays.
+All classifiers use the same five folds.
+
+The regression table is split by groups (Table~\ref{tab:scparts}).
+A group is a set of rows with the same feature vector.
+The split is close to 60/20/20 and never breaks a group, and the five cross-validation folds keep groups together in the same way.
+Regression settings are selected by RMSE, and the one with the smallest fold average wins.
+
+\begin{table}[t]
+\caption{Parts of the superconductivity data after the grouped split}
+\label{tab:scparts}
+\centering
+\footnotesize
+\coltable{q3_partitions}
+\end{table}
+
+\subsection{Tuning grids}
+
+Tables~\ref{tab:space2} and~\ref{tab:space4} list the search space of every classifier with the selected value.
+Every combination of the listed values is scored, so the search is a full grid.
+Logistic regression has \lrSettingsTried{} settings, Naive Bayes \nbSettingsTried{} and k-NN \knnSettingsTried.
+The single tree has \dtSettingsTried{} settings, the random forest \rfSettingsTried{}, and each boosting model \gbSettingsTried.
+
+For regression, Ridge is tuned over 13 values of \code{alpha} from 0.01 to 10,000 and Lasso over 13 values from 0.001 to 10, both on a logarithmic scale.
+The regression tree is tuned over the depths 1 to 30 and the leaf sizes 1, 5 and 20.
+Table~\ref{tab:cv3} in Section~\ref{sec:regresults} gives the selected values.
+
+\begin{table*}[t]
+\caption{Search space and selected values, Question 2}
+\label{tab:space2}
+\centering
+\footnotesize
+\widetable{q2_search_space}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Search space and selected values, Question 4}
+\label{tab:space4}
+\centering
+\footnotesize
+\widetable{q4_search_space}
+\end{table*}
+
+\subsection{Random seeds}
+
+The seed \seed{} is the student number.
+It is used for the subsample, the split, the folds, every model with a random part, the oversampling, the permutation importance, the missing-cell masks and the bootstrap.
+The results therefore do not change when the notebooks are run again on the same package versions.
+
+\subsection{Computing environment}
+
+Table~\ref{tab:environment} gives the machine and the package versions.
+The notebooks were executed on a hosted CPU machine, because the full grid of Question 4 takes long on a laptop.
+No GPU was used.
+Cross-validation fits run in parallel worker processes.
+The number of workers changes the run time but not the results.
+
+\begin{table}[t]
+\caption{Computing environment of the reported run}
+\label{tab:environment}
+\centering
+\footnotesize
+\coltable{environment}
+\end{table}
+
+\section{Results and Interpretation}
+
+\subsection{Question 1: sampling, feature ablation and leakage}
+\label{sec:leakresult}
+
+\subsubsection{Stratified versus random sampling}
+Table~\ref{tab:sampling} gives the deviation of the bad-buy share in percentage points.
+With stratified sampling every part keeps the share of the subsample, so the deviation is zero at three decimals.
+With random sampling the validation share is off by \randomValMeanDev{} points on average and by \randomValMaxDev{} points in the worst repeat.
+Over the \splitRepeats{} repeats it moved between \randomValLowShare\% and \randomValHighShare\%.
+A shift of this size changes precision and recall even when the model is the same, so scores from two random splits cannot be compared directly.
+
+\begin{table}[t]
+\caption{Deviation of the bad-buy share from the subsample over \splitRepeats{} repeated splits, in percentage points}
+\label{tab:sampling}
+\centering
+\footnotesize
+\coltable{q1_sampling_deviation}
+\end{table}
+
+Both methods can fail.
+Random sampling fails when a class is rare or the sample is small, because a part can then get too few rows of that class by chance.
+Stratified sampling fixes only the class share.
+It does not help when rows belong together, as the repeated materials in the regression table do.
+It also hides drift: if the bad-buy share rises from year to year, a stratified part still shows the average share and looks more stable than the real stream of cars.
+
+\subsubsection{Feature ablation}
+Table~\ref{tab:ablation} repeats the cross-validation of two models after taking out \code{WheelType}, and after taking out the two derived features.
+Without \code{WheelType}, the Macro-F1 of logistic regression falls from \lrAblationAllMacroF{} to \lrAblationNoWheelMacroF{}.
+This is close to the \dummyCvMacroF{} of the majority baseline.
+Gradient boosting falls in the same way, from \gbAblationAllMacroF{} to \gbAblationNoWheelMacroF.
+The ROC-AUC falls less, from \lrAblationAllAuc{} to \lrAblationNoWheelAuc, so the models can still rank cars, but at a threshold of 0.5 they flag almost none.
+The derived features change the scores by less than the spread over the folds.
+Nearly all of the bad buys that the models find at the default threshold are found through this one field.
+
+\begin{table}[t]
+\caption{Five-fold scores on the training rows with and without groups of features (mean $\pm$ standard deviation)}
+\label{tab:ablation}
+\centering
+\footnotesize
+\coltable{q1_ablation}
+\end{table}
+
+\subsubsection{Leakage demonstration}
+Table~\ref{tab:leakage} and Fig.~\ref{fig:leakage} compare the valid pipeline with the INVALID one.
+The valid pipeline has a Macro-F1 of \leakValidMacroF{}.
+With the invalid column at the lowest noise level, the same model reaches \leakLowNoiseMacroF{} and a ROC-AUC of \leakLowNoiseAuc.
+As the noise grows the gain shrinks, and at the highest noise level the score is back at \leakHighNoiseMacroF.
+
+\begin{table}[t]
+\caption{Leakage demonstration: five-fold scores of logistic regression with and without the INVALID target-derived column}
+\label{tab:leakage}
+\centering
+\footnotesize
+\coltable{q1_leakage}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{q1_leakage}
+\caption{Cross-validation scores of the INVALID pipeline against the noise level of the target-derived column. The horizontal lines are the valid pipeline.}
+\label{fig:leakage}
+\end{figure}
+
+These higher scores cannot be trusted.
+The column is built from the label of the row that is being predicted.
+It is present in the held-out fold too, so cross-validation has no way to notice the problem.
+How large the gain is follows only from the amount of noise, so it reflects how much of the label was let into the features.
+At an auction the column does not exist, and a model that was trained with it would be useless there.
+The middle rows of the table are the more worrying ones.
+At a noise level of 1 the Macro-F1 is \leakUnitNoiseMacroF{}, a gain small enough to pass for an honest improvement.
+
+\subsection{Question 2: basic classifiers}
+
+\subsubsection{Tuning}
+Table~\ref{tab:cv2} gives the cross-validation scores of the selected settings, and Fig.~\ref{fig:tuning2} shows all settings.
+Logistic regression is the strongest model with \lrCvMacroF{} $\pm$ \lrCvMacroFSd.
+Its selected setting is \code{C}~=~\lrBestC{} without class weights.
+Naive Bayes reaches \nbCvMacroF{} with the Gaussian variant and a smoothing value of \nbBestSmoothing.
+k-NN reaches \knnCvMacroF{} with \knnBestK{} neighbour.
+
+\begin{table}[t]
+\caption{Cross-validation scores of the selected settings, Question 2 (mean $\pm$ standard deviation over five folds)}
+\label{tab:cv2}
+\centering
+\footnotesize
+\coltable{q2_cv}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{q2_tuning}
+\caption{Cross-validation Macro-F1 of every setting in the grids of Question 2.}
+\label{fig:tuning2}
+\end{figure*}
+
+With many neighbours, k-NN votes for the majority class almost everywhere and its Macro-F1 falls towards the dummy.
+With one neighbour it at least predicts some bad buys, but its validation ROC-AUC of \knnValAuc{} is close to random guessing.
+The grid search picks \knnBestK{} neighbour because it is the least bad setting of a weak model.
+After one-hot encoding the rows live in \kickOutputColumns{} dimensions, and closeness in that space says little about the outcome of a purchase.
+
+\subsubsection{Validation scores}
+Table~\ref{tab:val2} gives all metrics on the validation rows, Fig.~\ref{fig:confusion2} the confusion matrices and Fig.~\ref{fig:curves2} the ROC and precision-recall curves.
+The accuracy of logistic regression is \lrValAccuracy{} and that of the dummy is \dummyValAccuracy.
+The gap is small, although the dummy finds no bad buy at all.
+Macro-F1 separates the two clearly, with \lrValMacroF{} against \dummyValMacroF.
+
+\begin{table*}[t]
+\caption{Validation scores of the tuned models of Question 2. P, R and F1 are precision, recall and F1 of the good-buy and bad-buy class.}
+\label{tab:val2}
+\centering
+\footnotesize
+\widetable{q2_validation}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{q2_confusion}
+\caption{Confusion matrices on the validation rows, Question 2.}
+\label{fig:confusion2}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{q2_curves}
+\caption{ROC curves (left) and precision-recall curves (right) on the validation rows, Question 2.}
+\label{fig:curves2}
+\end{figure*}
+
+Naive Bayes behaves differently from logistic regression.
+It finds more bad buys, with a recall of \nbValRecallBad{} against \lrValRecallBad, but its precision is only \nbValPrecisionBad.
+It raises \nbValFalseAlarms{} false alarms where logistic regression raises \lrValFalseAlarms.
+The model treats every column as independent evidence.
+The eight price columns and the many one-hot columns repeat each other, so the same evidence is counted several times and the probabilities are pushed to the extremes.
+
+For this dataset Macro-F1 is the most useful single measure, and it is the selection metric of the study.
+It gives the small class the same weight as the large one, so a model cannot score well by ignoring bad buys.
+PR-AUC is the best companion, because it describes the ranking of the bad buys without fixing a threshold.
+Its baseline is the bad-buy share, \dummyValPrAuc{}, and logistic regression reaches \lrValPrAuc.
+ROC-AUC is less sharp here, since its false-positive rate is divided by the large number of good buys.
+Accuracy is the least useful of these measures, since the dummy already scores \dummyValAccuracy.
+
+\subsubsection{Class imbalance}
+Table~\ref{tab:imbalance} gives the class-wise errors with and without the two interventions.
+At the default threshold, logistic regression misses \lrValMissed{} of the \kickValPositives{} bad buys.
+Class weights raise its recall from \lrValRecallBad{} to \lrWeightedRecallBad, but the precision drops from \lrValPrecisionBad{} to \lrWeightedPrecisionBad{} and the false alarms rise from \lrValFalseAlarms{} to more than 900.
+Accuracy falls to \lrWeightedAccuracy{} and Macro-F1 to \lrWeightedMacroF.
+Oversampling gives almost the same result as class weights, which is expected because both change the weight of the classes in the loss.
+For k-NN oversampling changes nearly nothing, because a copy of a training row does not change who the nearest neighbour is.
+
+\begin{table*}[t]
+\caption{Effect of class weights and of oversampling on the validation rows. The tuned settings are fixed and only the intervention changes.}
+\label{tab:imbalance}
+\centering
+\footnotesize
+\widetable{q2_imbalance}
+\end{table*}
+
+Both interventions move the model to another point of the same trade-off: it finds more bad buys and flags many more good cars.
+The table also shows that accuracy can hide a failure.
+The model with the highest accuracy misses three of four bad buys, and the dummy with an accuracy of \dummyValAccuracy{} misses all of them.
+Which point is right depends on the cost of a missed bad buy against the cost of a false alarm, and the data do not give these costs.
+
+\subsection{Question 3: regression}
+\label{sec:regresults}
+
+\subsubsection{Tuning and model comparison}
+Table~\ref{tab:cv3} gives the cross-validation RMSE of the five models.
+The dummy has \regDummyCvRmse~K.
+OLS, Ridge and Lasso all have \regOlsCvRmse~K, and the decision tree has \regTreeCvRmse~K.
+The selected penalties are small, \code{alpha}~=~\ridgeAlpha{} for Ridge and \lassoAlpha{} for Lasso.
+With \scTrainRows{} training rows and \scFeatures{} features, OLS already has little variance, so shrinking its coefficients has nothing to repair.
+The error of the linear models is bias: a straight-line model cannot follow the target.
+
+\begin{table}[t]
+\caption{Grouped five-fold RMSE of the regression models at the selected setting (mean $\pm$ standard deviation)}
+\label{tab:cv3}
+\centering
+\footnotesize
+\coltable{q3_cv}
+\end{table}
+
+\subsubsection{Grouped versus random folds}
+Table~\ref{tab:grouped} repeats the scoring with ordinary random folds.
+Every model looks better with random folds.
+The gain is largest for the tree without a depth limit, \regDeepTreeRandomCvRmse~K against \regDeepTreeGroupedCvRmse~K.
+This is the model that can memorise a training row most easily, and with random folds a copy of that row can sit in the held-out fold.
+The grouped numbers are the honest ones and are used everywhere else.
+
+\begin{table*}[t]
+\caption{Cross-validation RMSE with grouped folds and with random folds, settings fixed}
+\label{tab:grouped}
+\centering
+\footnotesize
+\widetable{q3_grouped_vs_random}
+\end{table*}
+
+\subsubsection{Underfitting and overfitting}
+Fig.~\ref{fig:complexity} shows the RMSE of the tree against its maximum depth.
+At depth 1 the error is \treeCurveStumpTrainRmse~K on the training folds and \treeCurveStumpValRmse~K on the validation folds.
+Both are high and equal, which is what high bias looks like: the model is too simple for the data.
+With more depth both errors fall, and the validation error is lowest at depth \treeCurveBestDepth{} with \treeCurveBestRmse~K.
+Beyond this depth the training error keeps falling to \treeCurveDeepTrainRmse~K, while the validation error stays near \treeCurveDeepValRmse~K.
+The growing gap is variance: the deep tree fits details of the training rows that do not repeat in new rows.
+The training error does not reach zero, because rows with equal features and different targets cannot all be fitted.
+The grid search prefers depth \treeDepth{} with at least \treeLeaf{} rows per leaf, so the leaf size is the control that holds the variance down.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{q3_complexity}
+\caption{RMSE of the regression tree on the training folds and the validation folds against its maximum depth. The band is one standard deviation over the folds.}
+\label{fig:complexity}
+\end{figure}
+
+\subsubsection{Regularisation}
+Fig.~\ref{fig:alpha} shows the RMSE of Ridge and Lasso against \code{alpha}.
+For small values the curves are flat, and for large values both errors rise together.
+A stronger penalty only adds bias here, and no value of \code{alpha} gives a visibly lower validation error than OLS.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{q3_alpha}
+\caption{RMSE of Ridge (left) and Lasso (right) on the training folds and the validation folds against the penalty weight. The dotted line marks the selected value.}
+\label{fig:alpha}
+\end{figure*}
+
+The two penalties shrink the coefficients in different ways (Fig.~\ref{fig:paths}, Table~\ref{tab:coef}).
+Ridge pulls all coefficients towards zero smoothly, and none of them becomes exactly zero.
+Lasso sets coefficients to exactly zero one after another as \code{alpha} grows, so it also selects features.
+At the selected values the largest coefficient is \olsLargestCoefficient{} for OLS, \ridgeLargestCoefficient{} for Ridge and \lassoLargestCoefficient{} for Lasso.
+Lasso keeps \lassoNonZero{} of the \scFeatures{} features.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{q3_paths}
+\caption{Coefficient paths of Ridge (left) and Lasso (right). Each line is one standardised feature.}
+\label{fig:paths}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Coefficients of the linear models at the selected penalty, in kelvin per standard deviation of a feature}
+\label{tab:coef}
+\centering
+\footnotesize
+\coltable{q3_coefficients}
+\end{table}
+
+Highly correlated features make single coefficients hard to read.
+Table~\ref{tab:paircoef} lists the three most correlated pairs.
+OLS gives the two members of a pair large coefficients with opposite signs.
+The data fix only the combined effect of the pair, and the split between the two members is almost free.
+Ridge moves the two coefficients closer to each other.
+Lasso tends to keep one member and to shrink the other strongly, in one case to exactly zero.
+In none of the three models should the coefficient of such a feature be read as its effect on the temperature.
+
+\begin{table}[t]
+\caption{Coefficients of the three most correlated feature pairs in the three linear models}
+\label{tab:paircoef}
+\centering
+\footnotesize
+\coltable{q3_pair_coefficients}
+\end{table}
+
+\subsubsection{Validation metrics}
+Table~\ref{tab:val3} gives MAE, RMSE and $R^2$ on the validation rows.
+MAE and RMSE are in kelvin, and $R^2$ has no unit.
+The tree has an MAE of \regTreeValMae~K and an RMSE of \regTreeValRmse~K, the linear models \regOlsValMae~K and \regOlsValRmse~K.
+The dummy has an RMSE of \regDummyValRmse~K and an $R^2$ near zero, as expected.
+In terms of $R^2$, the tree explains \regTreeValRSquared{} of the variance of the target and the linear models \regOlsValRSquared.
+For the tree the RMSE is much larger than the MAE.
+RMSE squares the errors, so this gap says that a small number of very large errors exists next to many small ones.
+A typical error of about 8~K is modest against the range of the target, but it is large for the many materials below 10~K.
+
+\begin{table}[t]
+\caption{Regression scores on the validation rows}
+\label{tab:val3}
+\centering
+\footnotesize
+\coltable{q3_validation}
+\end{table}
+
+\subsection{Question 4: trees and ensembles}
+\label{sec:trees}
+
+\subsubsection{Tuning}
+Table~\ref{tab:cv4} gives the cross-validation scores of the selected settings.
+The reference is logistic regression with \refCvMacroF{} $\pm$ \refCvMacroFSd.
+The five tree models lie between \dtCvMacroF{} and \adaCvMacroF, so all six models are within about one standard deviation of each other.
+On this task no ensemble is clearly ahead of the linear model.
+The column for the training folds shows how much each model memorises.
+The random forest reaches \rfCvTrainMacroF{} on the rows it was fitted on and \rfCvMacroF{} on the held-out folds.
+For the single tree and for AdaBoost the two scores are almost the same.
+
+\begin{table*}[t]
+\caption{Cross-validation scores of the selected settings, Question 4 (mean $\pm$ standard deviation over five folds). The third column is the Macro-F1 on the training folds.}
+\label{tab:cv4}
+\centering
+\footnotesize
+\widetable{q4_cv}
+\end{table*}
+
+\subsubsection{Single tree: Gini impurity and entropy}
+Both criteria measure how mixed the two classes are inside a node.
+The grid holds each combination of the other settings once with each criterion, which gives \dtCriterionPairs{} pairs (Table~\ref{tab:criterion}).
+The best score is \dtGiniBestMacroF{} with Gini and \dtEntropyBestMacroF{} with entropy.
+Gini is higher in \dtGiniWins{} pairs and entropy in \dtEntropyWins, and the rest are exact ties.
+Their means over the whole grid are 0.635 and 0.634.
+Such differences are far smaller than the spread over the folds, so the criterion hardly matters for this data.
+The grid search selected \dtCriterion, yet its best score equals the best score of Gini to three decimals.
+
+\begin{table*}[t]
+\caption{Gini impurity against entropy for the single tree, over all paired settings of the grid}
+\label{tab:criterion}
+\centering
+\footnotesize
+\widetable{q4_tree_criterion}
+\end{table*}
+
+\subsubsection{Single tree: complexity controls}
+The selected tree has a maximum depth of \dtDepth, at least \dtLeaf{} rows per leaf and \code{ccp_alpha}~=~\dtPruning.
+Fig.~\ref{fig:treedepth} shows the Macro-F1 against the depth for each leaf size.
+With a leaf size of 1 the score on the training folds keeps rising with the depth, while the score on the validation folds falls.
+This is overfitting: the deep tree builds leaves for single cars.
+A larger leaf size stops this, and the curves for 50 and 100 rows stay flat from a small depth on.
+Table~\ref{tab:controls} shows that every value of the leaf size and of the pruning weight can reach nearly the same best score.
+The three controls replace each other, since each of them alone is enough to keep the tree small.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{q4_tree_depth}
+\caption{Macro-F1 of the single tree against its maximum depth, one line for each minimum leaf size. Left: validation folds. Right: training folds.}
+\label{fig:treedepth}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Best cross-validation Macro-F1 that the single tree reaches with each value of two complexity controls}
+\label{tab:controls}
+\centering
+\footnotesize
+\coltable{q4_tree_controls}
+\end{table}
+
+\subsubsection{A small tree and its decision paths}
+Fig.~\ref{fig:smalltree} draws a tree of depth 3, and Table~\ref{tab:paths} lists its \smallTreeLeaves{} paths from the root to a leaf.
+
+Path 1 holds most cars: the wheel type is recorded, the car is at most five years old and it was not driven unusually much per year.
+Only 8.0\% of the training rows on this path are bad buys, which is below the share of the whole table, so the leaf predicts a good buy.
+
+Path 6 is the strongest rule for bad buys.
+The wheel type is empty, the car was not bought at the Manheim auction and it is older than four years.
+In the training rows 92.1\% of these cars are bad buys, and the validation rows confirm this.
+
+Path 7 shows that the meaning of an empty wheel type depends on the auction.
+For cars from the Manheim auction the bad-buy share with an empty field is only about one third, and the leaf predicts a good buy.
+This supports the suspicion of Section~\ref{sec:failures} that the empty field has to do with how a seller records its cars, and less with the state of the car.
+
+Path 4 explains the low recall of all models.
+Cars with a recorded wheel type that are older than six years have a bad-buy share of 22.5\% in the training rows and 17.7\% in the validation rows.
+This is well above average, but a leaf predicts ``bad buy'' only above 50\%, so all these cars are passed as good buys.
+
+Path 8 is a warning about small leaves.
+It rests on five training cars of one make, all of them bad buys, and the one validation car on this path is a good buy.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{q4_small_tree}
+\caption{A decision tree of depth 3 fitted on the training rows. Each node shows its test, its number of training rows and their bad-buy share.}
+\label{fig:smalltree}
+\end{figure*}
+
+\begin{table*}[t]
+\caption{Decision paths of the small tree with the rows and the bad-buy share they hold in the training and the validation part}
+\label{tab:paths}
+\centering
+\footnotesize
+\widetable{q4_tree_paths}
+\end{table*}
+
+\subsubsection{Random forest}
+A single deep tree has little bias and a lot of variance, because small changes in the training rows change its splits.
+Bagging fits each tree on a bootstrap sample of the rows and lets the trees vote.
+The vote has less variance than one tree, and the gain is larger when the trees differ more from each other.
+On this data all trees would like to split on \code{WheelType} first, which makes them alike.
+Letting each split see only a random part of the columns forces some trees to start elsewhere, so the trees become less correlated, at the price of weaker single trees.
+
+Fig.~\ref{fig:forest} shows the behaviour on the training and the validation folds, and Table~\ref{tab:forestgrid} in the appendix gives the numbers behind the right panels.
+The score on the validation folds rises a little with the first trees and then stays flat, so more trees do not overfit.
+Without a depth limit the forest fits the training folds perfectly, with a Macro-F1 of 1.000.
+Even so, its validation score of 0.642 is no worse than that of the single tree.
+Shallow forests with few columns per split underfit.
+At a depth of 5 and \code{max_features} set to the square root, the score is 0.469 on the validation folds and 0.471 on the training folds, which is the level of the dummy.
+Probably most of these trees never get to use the informative field, so the forest predicts almost no bad buys.
+The selected forest has \rfTrees{} trees, a maximum depth of \rfDepth{} and \code{max_features}~=~\rfFeatures.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{q4_forest}
+\caption{Macro-F1 of the random forest on the validation folds (top) and the training folds (bottom). The left panels vary the number of trees and the right panels the maximum depth, each with the other setting at its selected value.}
+\label{fig:forest}
+\end{figure*}
+
+\subsubsection{Boosting}
+In boosting the trees are grown in sequence.
+A new tree is trained on the mistakes that the earlier trees still make, and its vote is scaled by the learning rate.
+The trees are small and depend on each other, so boosting mainly removes bias, while bagging mainly removes variance.
+More trees never hurt a forest.
+A boosted model keeps fitting the training rows, so many trees at a high learning rate end up fitting noise.
+
+Fig.~\ref{fig:boosting} and Table~\ref{tab:boostgrid} in the appendix show this trade-off for gradient boosting and LightGBM.
+At a rate of 0.03 both need about 50 trees, and with 10 trees they still predict no bad buys and score 0.467 like the dummy.
+At a rate of 1 gradient boosting is at its level after 10 trees and then loses it, from 0.635 at 50 trees to 0.619 at 400, while its score on the training folds keeps rising.
+LightGBM fails in another way at this rate.
+From 200 trees on, its score falls to the level of the dummy on the training folds as well, so the fit itself has broken down.
+
+AdaBoost behaves differently.
+Its curves for the training and the validation folds lie on top of each other, so it does not overfit.
+Its best score, \adaCvMacroF, is already there with 10 trees, and no larger model improves on it.
+At the three lower rates the score even falls when trees are added and recovers only slowly.
+The selected settings are \adaTrees{} trees at a learning rate of \adaRate{} for AdaBoost, \gbTrees{} trees at \gbRate{} for gradient boosting and \lgbmTrees{} trees at \lgbmRate{} for LightGBM.
+Several AdaBoost settings reach the best score, and the selected one is the first of them in grid order.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{q4_boosting}
+\caption{Macro-F1 of the three boosting models against the number of trees, one line for each learning rate. Top: validation folds. Bottom: training folds.}
+\label{fig:boosting}
+\end{figure*}
+
+\subsubsection{Comparison}
+Table~\ref{tab:compare4} puts the six models side by side on the validation rows.
+The Macro-F1 values lie between \rfTreeValMacroF{} and \adaTreeValMacroF, and the accuracies between \adaTreeValAccuracy{} and \gbTreeValAccuracy.
+The highest Macro-F1 belongs to AdaBoost, whose \adaTrees{} stumps all split on \code{WheelType} (Table~\ref{tab:builtin}).
+This model amounts to one rule, which flags a car when its wheel type is empty.
+Its ROC-AUC of \adaTreeValAuc{} is the lowest of the six, since such a rule cannot rank the cars inside the two groups it makes.
+Gradient boosting ranks the cars best, with a ROC-AUC of \gbTreeValAuc, but at a threshold of 0.5 this gives no higher Macro-F1.
+The models differ much more in time than in score.
+One fit takes between \lgbmFitSeconds~s for LightGBM and \rfFitSeconds~s for the random forest, and predicting 1,000 rows takes between \gbPredictMs~ms and \refPredictMs~ms.
+
+\begin{table*}[t]
+\caption{The six models on the validation rows: scores, fit time and prediction time. R bad and P bad are recall and precision of the bad-buy class.}
+\label{tab:compare4}
+\centering
+\footnotesize
+\widetable{q4_comparison}
+\end{table*}
+
+\subsubsection{Feature importance}
+\label{sec:importance}
+Fig.~\ref{fig:importance} shows the built-in importance of the tree models next to the permutation importance on the validation rows.
+Both kinds put \code{WheelType} first for every model (Table~\ref{tab:agreement}).
+Shuffling this column costs each model between 0.163 and 0.174 of its Macro-F1 (Table~\ref{tab:permutation}), which is most of the margin over the dummy.
+The second column by permutation importance is the auction house.
+Its drop is between 0.062 and 0.082 for the single tree, the forest, gradient boosting and LightGBM, and 0.001 for logistic regression.
+This is the interaction of path 7: an empty field means less at one auction house, and a linear model has no term for that.
+Below these two columns the two kinds of importance disagree, and importance can mislead in three ways.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{q4_importance}
+\caption{Built-in importance of the tree models (left) and permutation importance on the validation rows (right) for the same input columns.}
+\label{fig:importance}
+\end{figure*}
+
+\begin{table*}[t]
+\caption{Agreement between built-in importance and permutation importance. The rank correlation is computed over all input columns.}
+\label{tab:agreement}
+\centering
+\footnotesize
+\widetable{q4_importance_agreement}
+\end{table*}
+
+Correlated columns are the first.
+The random forest gives the eight MMR columns a built-in share of \rfMmrBuiltInShare{} together.
+Yet when all eight are shuffled at once, its validation Macro-F1 changes by only $\rfMmrJointDrop$.
+Built-in importance counts how much a column is used for splits on the training rows.
+Deep trees split on numeric columns again and again, also where this only fits noise, so the share says little about new rows.
+Shuffling one column of such a group is misleading in the other direction, because its seven neighbours can stand in for it.
+The age of the car shows a similar gap in the single tree.
+It has the second largest built-in share, 0.149, while shuffling it changes the Macro-F1 by 0.001.
+
+The metric is the second.
+Permutation importance by Macro-F1 only sees changes that move a prediction across the threshold.
+A column that improves the ranking of the cars without flipping any decision gets a value near zero.
+This explains why the built-in ranking agrees better with permutation importance by ROC-AUC than by Macro-F1 for the single tree, the random forest and gradient boosting.
+For LightGBM it is the other way round, and for AdaBoost both correlations are 1 because it uses one column only.
+
+The meaning of the top column is the third.
+\code{WheelType} owes its importance to its empty level.
+The recorded wheel types differ little from each other in the terms of logistic regression (Table~\ref{tab:examples}).
+A high importance says that the models rely on this column.
+It cannot say whether the empty field is a property of bad cars or a trace of how the data were recorded.
+
+\subsection{Question 5: candidates and variation across the folds}
+\label{sec:folds}
+
+Table~\ref{tab:candidates} lists the \candidateCount{} frozen candidates with their settings.
+They include one linear model, one single tree and four ensembles.
+Table~\ref{tab:cv5} and Fig.~\ref{fig:folds} show how their Macro-F1 varies over the five folds.
+
+\begin{table*}[t]
+\caption{The frozen candidates of Question 5. The settings were selected in Questions 2 and 4 and are not changed again.}
+\label{tab:candidates}
+\centering
+\footnotesize
+\widetable{q5_candidates}
+\end{table*}
+
+\begin{table}[t]
+\caption{Macro-F1 of the candidates over the five cross-validation folds}
+\label{tab:cv5}
+\centering
+\footnotesize
+\coltable{q5_cv}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{q5_cv_folds}
+\caption{Macro-F1 of the candidates in each of the five folds. The black line is the mean.}
+\label{fig:folds}
+\end{figure}
+
+The means of the six models lie between \dtCvMacroF{} and \adaCvMacroF.
+AdaBoost has the highest mean, and the single tree and gradient boosting have the lowest.
+One model varies over the folds with a standard deviation between \adaCvMacroFSd{} and \lgbmCvMacroFSd, which is about as much as the whole gap between the highest and the lowest mean.
+The fold ranges overlap for every pair of models.
+AdaBoost is first in three of the five folds, and logistic regression and the random forest in one each.
+The lead of AdaBoost over the lowest mean is about one standard deviation, so cross-validation alone cannot settle which candidate is the best.
+
+\section{Error Analysis, Robustness, Uncertainty, and Limitations}
+
+\subsection{Misclassified cars}
+\label{sec:errors}
+
+The errors of the tuned logistic regression on the validation rows fall into two types.
+A missed bad buy is a bad buy that the model calls good, and a false alarm is a good buy that it calls bad.
+Table~\ref{tab:profile} compares the four outcome groups, and Table~\ref{tab:examples} in the appendix lists \errExamples{} single errors.
+The list holds the errors the model was most sure about: ten missed bad buys at the bottom of the probability scale and ten false alarms at the top.
+Next to each row stand the two input columns whose terms did the most damage.
+Table~\ref{tab:drivers} counts the strongest such column over all errors.
+
+\begin{table*}[t]
+\caption{The four outcome groups of logistic regression on the validation rows. Shares are in percent and the other columns are group means.}
+\label{tab:profile}
+\centering
+\footnotesize
+\widetable{q2_error_profile}
+\end{table*}
+
+\begin{table}[t]
+\caption{Input column with the strongest push in the wrong direction, counted over all validation errors of logistic regression}
+\label{tab:drivers}
+\centering
+\footnotesize
+\coltable{q2_error_drivers}
+\end{table}
+
+The first error pattern is a bad buy with a recorded wheel type.
+The model catches a bad buy almost only when \code{WheelType} is empty.
+The field is empty in \errCaughtWheelMissing\% of the caught bad buys and in only \errMissedWheelMissing\% of the missed ones.
+A filled field pushes the score towards ``good buy''.
+For 303 of the \lrValMissed{} missed bad buys this is the strongest push in the wrong direction.
+The missed cars get a mean probability of \errMissedMeanProbability, far below the threshold.
+They are a little older and a little more expensive against the market than the correct good buys, so some signal exists.
+It is too weak to pass 0.5 next to the wheel-type term.
+
+The second pattern is a good buy with an empty wheel type.
+The false alarms mirror the first pattern.
+In \errAlarmWheelMissing\% of them the field is empty, and in the ten listed examples it is always the strongest contribution.
+In age, mileage and cost these cars look like ordinary good buys.
+The empty field alone lifts them over the threshold.
+
+The third pattern is a car that looks safe in every column.
+The most confident misses are young or highly priced cars with a recorded wheel type.
+The clearest example is a one-year-old car with about 17,500 miles, bought for 35,900 dollars, which gets a probability of 0.010.
+Its cost and price terms all point to a good buy.
+Nothing in the table warns about such a car, so this group is probably out of reach for any model on these columns.
+
+These patterns suggest four concrete steps, none of which needs a test label.
+The first is to find out how \code{WheelType} is recorded.
+If the field is filled in after the outcome is known, it must be removed, and the honest score is then the one without it in Table~\ref{tab:ablation}.
+The second is to give the model signal for cars with a recorded wheel type, for example ratios between the price columns or the bad-buy rate of the same car model, computed inside the training folds.
+The third is to move the threshold, which Section~\ref{sec:threshold} studies.
+The fourth is to train on more of the raw rows, since only \kickTrainRows{} of them are used for fitting.
+Each step can be judged with cross-validation and the validation rows.
+
+\subsection{Large residuals}
+\label{sec:residuals}
+
+Fig.~\ref{fig:diagnostics} plots predictions against actual values and residuals against predictions for Lasso and for the tree.
+Residuals are computed as actual minus predicted.
+A residual above zero therefore marks a prediction that was too low.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{q3_diagnostics}
+\caption{Predicted against actual critical temperature (left) and residuals against predictions (right) on the validation rows, for Lasso (top) and the decision tree (bottom).}
+\label{fig:diagnostics}
+\end{figure*}
+
+The linear model shows a clear structure in its residuals.
+Its predictions form two clouds, they flatten out for the hottest materials, and some of them are below 0~K, which is physically impossible.
+The points do not scatter evenly around the zero line, so the model is missing a nonlinear part of the relation.
+The tree follows the diagonal much better.
+Its residuals are centred on zero, but their spread is not constant: it is small for predictions near 0~K and wide in the middle range.
+
+Table~\ref{tab:ranges} splits the validation rows by their actual temperature.
+The tree predicts too high for cold materials, with a mean residual of $-2.5$~K below 10~K.
+It predicts too low for the hottest ones, with $+9.4$~K above 80~K.
+A leaf predicts the mean of its training rows, so extreme values are always pulled towards the middle.
+The MAE grows from 3.6~K in the coldest range to 11.6~K in the hottest.
+
+\begin{table}[t]
+\caption{Residuals of the decision tree by range of the actual critical temperature, validation rows}
+\label{tab:ranges}
+\centering
+\footnotesize
+\coltable{q3_residual_ranges}
+\end{table}
+
+Table~\ref{tab:large} lists the ten largest residuals, each with its closest training material in the standardised feature space.
+The largest one is \regLargestResidual~K.
+In several rows the closest training material has almost the same formula but a very different temperature.
+One validation material and its neighbour differ by 0.03 in their oxygen content, yet they are measured at 92~K and 13.7~K.
+The feature distance between them is 0.02.
+Rows with almost equal features get almost equal predictions, so no model on these features can separate the two.
+In other rows the material is far from all training rows.
+The row with the largest residual has a distance of 3.81 to its closest neighbour, so the tree has to guess.
+
+\begin{table*}[t]
+\caption{The ten largest validation residuals of the decision tree, with the closest training material of each row}
+\label{tab:large}
+\centering
+\footnotesize
+\widetable{q3_large_residuals}
+\end{table*}
+
+The residuals suggest that the features leave out something that matters, such as the exact oxygen content or the conditions of the measurement.
+The noise of the target is also not constant, so one RMSE for the whole table hides that cold materials are predicted much more precisely than hot ones.
+Part of the error cannot be removed at all, because repeated measurements of one material already differ by a median of \scConflictMedian~K.
+
+\subsection{Robustness to missing fields}
+\label{sec:robust}
+
+Before any damage, \missingCellsZero\% of the cells in the validation rows are already empty.
+At the three rates this share grows to \missingCellsFive\%, \missingCellsFifteen\% and \missingCellsThirty\%.
+Table~\ref{tab:robust} and Fig.~\ref{fig:robust} give the Macro-F1 of each candidate at each rate.
+Two summaries are added.
+The mean loss is the Macro-F1 on the clean rows minus the mean over the three damaged versions.
+The margin kept compares a model with the dummy: it is the mean margin over the dummy on the damaged rows divided by the margin on the clean rows.
+
+\begin{table*}[t]
+\caption{Validation Macro-F1 of the candidates when cells are set to missing at random. All models get the same damaged rows.}
+\label{tab:robust}
+\centering
+\footnotesize
+\widetable{q5_robustness}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{q5_robustness}
+\caption{Validation Macro-F1 against the rate of cells set to missing. The grey line is the dummy baseline.}
+\label{fig:robust}
+\end{figure}
+
+Every model loses Macro-F1 as the rate grows.
+At a rate of 30\% the scores are between \adaMissingThirty{} and \rfMissingThirty, still above the dummy at \dummyValMacroF.
+The random forest keeps the largest share of its margin, \rfMarginKept, and the single tree is next with \dtMarginKept.
+AdaBoost keeps the smallest share, \adaMarginKept, and logistic regression the second smallest, \lrMarginKept.
+
+The class-wise numbers in Tables~\ref{tab:robustclasses} and~\ref{tab:flagged} of the appendix explain where the loss comes from.
+On the clean rows the selected model flags \selectedFlaggedZero\% of the cars as bad buys.
+At a rate of 30\% it flags \selectedFlaggedThirty\%.
+The models have learned that an empty \code{WheelType} field marks a bad buy.
+Random deletion empties this field for good cars too, and many of these cars are then flagged.
+So the recall of bad buys rises with the rate, while the precision of the selected model falls from \selectedValPrecisionBad{} to 0.204.
+Logistic regression and AdaBoost flag about a third of all cars at 30\%, and they lose the most.
+AdaBoost is the extreme case, since its one rule flags every car whose wheel type is empty.
+The single tree, the random forest, gradient boosting and LightGBM flag about 22\% and keep more of their margin.
+The study therefore measures mostly how strongly the models depend on the pattern of empty fields.
+
+\subsection{Uncertainty of the differences between models}
+\label{sec:bootstrap}
+
+Fig.~\ref{fig:bootstrap} shows the paired bootstrap interval for each of the \bootstrapPairs{} pairs of candidates, and Table~\ref{tab:bootstrap} in the appendix gives the numbers.
+The two candidates with the highest validation Macro-F1 are \lcmodel{\bootTopFirst} and \lcmodel{\bootTopSecond}.
+Their difference is \bootTopDifference{}, with an interval from $\bootTopLow$ to \bootTopHigh.
+The largest difference between any two candidates is \bootWidestDifference{}, between \lcmodel{\bootWidestFirst} and the \lcmodel{\bootWidestSecond}, with an interval from $\bootWidestLow$ to \bootWidestHigh.
+None of the \bootstrapPairs{} intervals excludes zero, so the validation rows cannot rank the six candidates.
+The strongest rival of the selected model is \lcmodel{\rivalModel}.
+It is ahead by \rivalDifference, with an interval from $\rivalLow$ to \rivalHigh, and it is the higher one in \rivalShare\% of the resamples.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{q5_bootstrap}
+\caption{Paired bootstrap intervals (\bootstrapConfidence\%) of the difference in validation Macro-F1 for all pairs of candidates, from \bootstrapResamples{} resamples of the validation rows.}
+\label{fig:bootstrap}
+\end{figure*}
+
+An interval allows a limited conclusion.
+If it excludes zero, the first model would very likely stay ahead on another sample of validation rows of the same kind.
+If it contains zero, the validation rows cannot tell the two models apart, which still does not prove that they are equally good.
+
+Several conclusions are not allowed.
+The fitted models are fixed and only the validation rows are resampled, so the interval says nothing about what another training sample would give.
+It holds for cars like those in the table, and cars of later years may behave differently.
+It concerns Macro-F1 at a threshold of 0.5 and no other measure.
+With \bootstrapPairs{} intervals at a level of \bootstrapConfidence\%, one of them could exclude zero by chance alone, so a single such interval would be weak evidence.
+
+\subsection{Limitations and threats to validity}
+\label{sec:limits}
+
+\subsubsection{One field carries the classification result}
+Almost all bad buys that the models find are found through the empty \code{WheelType} field.
+If this field is filled in after the outcome is known, the scores of every classifier in this report are too high.
+Table~\ref{tab:ablation} shows what remains without it.
+
+\subsubsection{The split ignores time}
+Training, validation and test rows are mixed over 2009 and 2010, while the bad-buy share changed between the two years.
+The test score therefore estimates the performance on cars from the same period only.
+
+\subsubsection{The validation rows are used many times}
+They serve for comparing models, for the error analysis, for the robustness study, for the bootstrap and for the selection table.
+Choices made on them are a little too hopeful.
+The test rows guard against this, but only for the final numbers.
+
+\subsubsection{Small differences and a single seed}
+The candidates differ by less than the spread over the folds.
+All results come from one seed and one split, so another seed could order the models differently.
+The grids are finite, and a better setting may lie between two grid values.
+
+\subsubsection{Subsampling}
+Only \kickSampleRows{} of the \kickRows{} rows are used, to keep the run time manageable.
+Models that need much data, such as the ensembles, may gain more from the full table than logistic regression.
+
+\subsubsection{Judgement in the selection table}
+The ratings for interpretability and simplicity and the five weights are my own judgement, and the times depend on the machine and on the library versions.
+How far the choice depends on the weights is shown by the sensitivity analysis, but no analysis can remove the judgement.
+Each rating was also given to a model family as a whole.
+The tuned AdaBoost model is a single rule and could be rated as easy to read, yet even with the top rating for interpretability its total would stay below that of the tree.
+
+\subsubsection{One robustness scenario}
+Cells were removed completely at random.
+Real missing fields follow a pattern, as the audit showed, and other kinds of damage, such as wrong prices, were not tested.
+
+\subsubsection{Regression}
+The features are computed from the chemical formula only.
+Identical feature vectors stay together in the grouped split, but almost identical materials can still sit on both sides, and the largest residuals show that such pairs exist.
+No transformation of the target was tried, and only one nonlinear model was fitted.
+
+\subsubsection{Repeated runs}
+The numbers in this report come from the final run of the five notebooks on the machine of Table~\ref{tab:environment}.
+In that run the test rows were scored once, by the last cells, after every setting was frozen.
+Earlier trial runs had executed the same cells, and the code still changed between them, for example the grids of Question 4.
+Every selection step in the code uses cross-validation or the validation rows, and no step reads a test score.
+The test numbers are still a little less independent than those of a single sealed evaluation.
+
+\section{Final Model-Selection Rationale and Test-Set Evaluation}
+\label{sec:final}
+
+\subsection{Selection table}
+
+The candidates cannot be separated by score alone, so the choice uses five criteria (Table~\ref{tab:criteria}).
+Each criterion is put on a scale from 0 to 1, where 1 is best.
+Performance is the validation Macro-F1 as a margin over the dummy, divided by the largest margin among the candidates.
+Robustness is the margin kept from Section~\ref{sec:robust}.
+Interpretability and simplicity are ratings from 1 to 5.
+Cost combines the fit time and the prediction time of Question 4 on a logarithmic scale, since the times differ by more than a factor of ten.
+
+For interpretability, the single tree gets 5 because it can be read as a short list of rules.
+Logistic regression gets 4: it has one coefficient per column, but there are a few hundred columns.
+The four ensembles get 2, since they add up many trees.
+For simplicity, logistic regression and the single tree get 5 as single scikit-learn classes with few settings.
+The forest and AdaBoost get 4, gradient boosting 3 because its two main settings must be tuned together, and LightGBM 2 because it brings in a second library.
+
+\begin{table}[t]
+\caption{Raw values of the five criteria before scaling}
+\label{tab:criteria}
+\centering
+\footnotesize
+\coltable{q5_criteria}
+\end{table}
+
+The weights were fixed before any total was computed.
+Performance has the largest weight, \weightPerformance, because a model that cannot find bad buys is of no use to a dealer.
+Robustness has \weightRobustness.
+The audit showed that fields are often empty in this data, so a model must not fall apart when they are.
+Interpretability, cost and simplicity share the rest equally with \weightInterpretability{} each.
+They decide between models that are equal in the first two criteria.
+
+Table~\ref{tab:selection} gives the scaled scores and the weighted totals.
+The \lcmodel{\selectedModel} has the highest total, \selectedTotal, and \lcmodel{\runnerUpModel} is second with \runnerUpTotal.
+By validation Macro-F1 alone the selected model is only at rank \selectedValRank.
+All six scaled performance scores are above 0.96, however, so the other four criteria make the difference.
+The tree has the top rating for interpretability and for simplicity, and it is among the best in robustness and in cost.
+AdaBoost has the best performance score, but it is last in robustness with \adaMarginKept.
+All four ensembles get 0.250 for interpretability, and the random forest also has the lowest cost score, 0.061.
+
+\begin{table*}[t]
+\caption{Selection table. Each criterion is scaled from 0 to 1, and the total is the weighted sum.}
+\label{tab:selection}
+\centering
+\footnotesize
+\widetable{q5_selection}
+\end{table*}
+
+\subsection{Sensitivity to the weights}
+
+The choice was tested against other weights in three ways (Table~\ref{tab:sensitivity}, Fig.~\ref{fig:sensitivity}).
+First, one weight at a time was moved from 0 to 1 in steps of \weightStep, while the other four kept their proportions.
+Second, \randomWeightSets{} weight sets were drawn at random from all sets of five weights that sum to 1.
+Third, all five weights were set equal.
+
+\begin{table}[t]
+\caption{Sensitivity to single weights: the interval of each weight over which the selection does not change. The other four weights keep their proportions.}
+\label{tab:sensitivity}
+\centering
+\footnotesize
+\coltable{q5_sensitivity}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{q5_sensitivity}
+\caption{Sensitivity of the selection to the weights. The five line panels give the weighted total of each candidate when one weight is varied, and the dotted line marks the weight that was used. The bar panel gives the share of random weight sets in which each candidate is first.}
+\label{fig:sensitivity}
+\end{figure*}
+
+The \lcmodel{\selectedModel} is first in \selectedWinShare\% of the random weight sets and LightGBM in the other \lgbmWinShare\%.
+With equal weights the tree is first as well.
+Table~\ref{tab:sensitivity} shows where the choice would change.
+It changes only when one criterion takes most of the weight.
+AdaBoost is first when performance has more than 0.90, and the random forest when robustness has more than 0.95.
+LightGBM is first when cost has more than 0.80, and logistic regression when simplicity has more than 0.95.
+No weight on interpretability changes the choice.
+So the selection does not depend on the exact weights.
+It does depend on the two ratings, which favour the single tree and logistic regression.
+
+\subsection{Decision threshold}
+\label{sec:threshold}
+
+All results so far use the default rule, which flags a car from a probability of 0.5.
+Table~\ref{tab:threshold} and Fig.~\ref{fig:threshold} show what another threshold would change.
+The threshold of each model was chosen on out-of-fold probabilities of the training rows, so the validation rows had no part in the choice.
+
+\begin{table*}[t]
+\caption{Validation scores at the default threshold of 0.5 and at the threshold chosen on the training rows}
+\label{tab:threshold}
+\centering
+\footnotesize
+\widetable{q5_threshold}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{q5_threshold}
+\caption{Effect of the threshold on the validation rows. Left: Macro-F1 of each candidate, with a dot at the threshold found on the training rows. Right: recall and precision of bad buys for the selected model.}
+\label{fig:threshold}
+\end{figure*}
+
+For the selected model the chosen threshold is \selectedThreshold.
+Its validation Macro-F1 moves from \selectedValMacroF{} to \selectedThresholdValMacroF.
+The recall of bad buys rises from \selectedValRecallBad{} to \selectedThresholdValRecallBad, and the precision falls from \selectedValPrecisionBad{} to \selectedThresholdValPrecisionBad.
+All six chosen thresholds are below 0.5, between \adaThreshold{} and \dtThreshold.
+A lower threshold finds more bad buys and raises more false alarms.
+The gain in Macro-F1 is small.
+It is largest for the random forest, from \rfTreeValMacroF{} to \rfThresholdValMacroF, and for LightGBM the score even falls from \lgbmTreeValMacroF{} to \lgbmThresholdValMacroF.
+For AdaBoost nothing changes, because its rule gives only two different scores.
+For the selected tree the gain is smaller than the standard deviation of its Macro-F1 over the folds, \dtCvMacroFSd.
+Which threshold a dealer should use depends on the cost of a missed bad buy against the cost of a false alarm, and the data do not give these costs.
+The frozen rule stays at 0.5, as decided before this study, so that the test evaluation uses exactly the rule under which the candidates were compared.
+
+\subsection{Test-set evaluation: classification}
+
+At this point the settings, the decision rule, the weights and the selected model were frozen.
+All candidates and the dummy then predicted the \testRows{} test rows once (Table~\ref{tab:test}, Fig.~\ref{fig:testconfusion}).
+
+\begin{table*}[t]
+\caption{Final evaluation of all frozen candidates on the test rows}
+\label{tab:test}
+\centering
+\footnotesize
+\widetable{q5_test}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{q5_test_confusion}
+\caption{Confusion matrices of the candidates on the test rows.}
+\label{fig:testconfusion}
+\end{figure*}
+
+The selected \lcmodel{\selectedModel} reaches a test Macro-F1 of \selectedTestMacroF, with a \bootstrapConfidence\% bootstrap interval from \selectedTestLow{} to \selectedTestHigh.
+Its accuracy is \selectedTestAccuracy, its ROC-AUC \selectedTestAuc{} and its PR-AUC \selectedTestPrAuc.
+It finds \selectedTestRecallBad{} of the bad buys with a precision of \selectedTestPrecisionBad.
+The dummy has a Macro-F1 of \dummyTestMacroF{} and an accuracy of \dummyTestAccuracy.
+
+Table~\ref{tab:stages} compares the three stages.
+The test Macro-F1 of the selected model differs from its validation value by $\selectedTestMinusVal$.
+Five candidates score lower on the test rows than on the validation rows, and the largest change is $\largestGap$ for \lcmodel{\largestGapModel}.
+The random forest has the same Macro-F1 on both parts to three decimals.
+Every test score lies between the cross-validation mean and the validation score of the same model.
+The validation score is the highest of the three for each candidate, so the validation rows seem to be slightly easier than the other rows.
+All test scores are inside the interval of the selected model, which shows again how close the candidates are.
+The order of the candidates changes once more: the \lcmodel{\bestTestModel} is first on the test rows with \bestTestMacroF, although it was last on the validation rows, and the selected tree is at rank \selectedTestRank.
+This agrees with the bootstrap result of Section~\ref{sec:bootstrap}, where no pair of candidates could be separated.
+The selection is kept as it is, because the test rows must not be used to choose a model.
+
+\begin{table*}[t]
+\caption{Macro-F1 of the candidates in cross-validation, on the validation rows and on the test rows. The interval is the \bootstrapConfidence\% bootstrap interval of the test Macro-F1.}
+\label{tab:stages}
+\centering
+\footnotesize
+\widetable{q5_stages}
+\end{table*}
+
+\subsection{Test-set evaluation: regression}
+
+The regression models were frozen after Section~\ref{sec:regresults} and predicted the \scTestRows{} test rows once (Table~\ref{tab:test3}).
+On these rows the decision tree has an RMSE of \regTreeTestRmse~K, an MAE of \regTreeTestMae~K and an $R^2$ of \regTreeTestRSquared, and the linear models have an RMSE of \regOlsTestRmse~K.
+The order of the models is the same as on the validation rows, and the errors differ from the validation errors by less than 1~K.
+For this task the tree is the model of choice, with the warning of Section~\ref{sec:residuals} that its errors grow with the temperature.
+
+\begin{table}[t]
+\caption{Regression scores on the test rows}
+\label{tab:test3}
+\centering
+\footnotesize
+\coltable{q3_test}
+\end{table}
+
+\subsection{Final choice}
+
+The final classifier is the decision tree with the \dtCriterion{} criterion, a maximum depth of \dtDepth{} and at least \dtLeaf{} rows per leaf.
+On the validation rows the best candidate, \lcmodel{\rivalModel}, is ahead of it by \rivalDifference, and the bootstrap interval of this difference, from $\rivalLow$ to \rivalHigh, contains zero.
+Performance does not separate the candidates, so the other four criteria decide.
+AdaBoost itself is one rule on one field, and it loses more than any other candidate when cells go missing.
+The tree keeps \selectedMarginKept{} of its margin under the same damage, which is the second largest share.
+It can be read as a list of rules, one fit takes \dtFitSeconds~s, and it needs only scikit-learn.
+On the test rows it has a Macro-F1 of \selectedTestMacroF{} against \dummyTestMacroF{} for the dummy.
+
+The tree finds only \selectedTestRecallBad{} of the bad buys in the test rows, and it finds them mainly through the empty wheel-type field.
+A dealer who needs to catch more bad buys can lower the threshold as in Section~\ref{sec:threshold}, at the price of more false alarms.
+If the field turns out to be filled in after the outcome is known, none of the six candidates is useful in its present form.
+
+For the regression task the choice is the decision tree as well, with a test RMSE of \regTreeTestRmse~K against \regOlsTestRmse~K for the linear models.
+
+\section{LLM Usage Disclosure}
+\label{sec:llm}
+
+\subsection{Tool and uses}
+
+I used one LLM tool in this study: Claude Code by Anthropic, a coding assistant that works in the terminal.
+It was used in the following ways.
+
+\begin{itemize}
+\item Coding. I wrote the basic part that each question asks for myself.
+Many questions set a minimum, such as ``at least two''.
+I first did this minimum, and then I asked the tool what could be added.
+These additions were written together with the tool.
+I also asked it to explain code at some steps and to change code, mostly the code of the plots.
+The script \code{run_all.sh} was written by the tool.
+\item Debugging. When a run stopped with an error, the tool looked for the cause and fixed it.
+\item Environment setup. The tool set up the Python 3.12 virtual environment on my Linux laptop, because I had problems with the installation there.
+The decision to run the notebooks on Google Colab was made together with the tool.
+\item LaTeX. The tool helped with the placement of the figures and tables, with compile errors and with the macros that read the numbers of the notebooks into the text.
+\item Submission check. At the end the tool compared the repository with the assignment sheet, listed what was still missing, compiled the report and built the archive.
+\end{itemize}
+
+\subsection{Prompts}
+
+I gave the prompts as short messages inside a running conversation, mostly in Turkish.
+The list below gives the kinds of requests that were given by the student and are generalized.
+It is not a word-for-word record.
+
+\begin{itemize}
+\item Asking what could be added to a question after its minimum was done, and writing the addition together.
+\item Asking for an explanation of what a piece of code does.
+\item Asking for a change to code, mostly to a plot.
+\item Giving the error of a failed run and asking for the cause and the fix.
+\item Asking for a Python 3.12 virtual environment with the packages on my laptop.
+\item Asking for a script that runs the five notebooks in order.
+\item Discussing where to run the notebooks, which ended in the decision for Google Colab.
+\item Asking for the placement of the figures and tables in the report to be fixed.
+\item Giving a LaTeX compile error and asking for the fix.
+\item Asking for the macros that read the numbers of the notebooks into the report.
+\item Asking to compare the repository with the assignment sheet, to list what was still missing, to compile the report and to build the archive.
+\end{itemize}
+
+\subsection{What the tool was not used for}
+
+The tool did not make up or write any result.
+Every number in this report is computed by the executed notebooks and reaches the text through the files \code{tables/qN_numbers.tex} (Section~\ref{sec:appendix}).
+The text of the report and the interpretation of the results are my own.
+The only exception is the wording of this section, which was drafted with the tool from my notes and from the previous LLM messages.
+No LLM is part of any model in this study.
+
+\section{References and Reproducibility Appendix}
+\label{sec:appendix}
+
+\subsection{Repository and files}
+
+The repository is at \url{\repolink}.
+It holds five notebooks, one for each question, and one shared module.
+
+\begin{itemize}
+\item \path{notebooks/01_data_and_leakage.ipynb}: Question 1.
+\item \path{notebooks/02_classifiers.ipynb}: Question 2.
+\item \path{notebooks/03_regression.ipynb}: Question 3.
+\item \path{notebooks/04_trees_and_ensembles.ipynb}: Question 4.
+\item \path{notebooks/05_robustness_and_selection.ipynb}: Question 5.
+\item \code{src/common.py}: data loading, cleaning, splits, the preprocessing step and the tuning loop.
+\item \code{tables/}, \code{figures/}, \code{results/}: saved outputs of the notebooks.
+\item \code{report/}: this report as LaTeX source and PDF.
+\end{itemize}
+
+The notebooks are stored with their outputs, so every number can be read without running the code.
+
+\subsection{Commands}
+
+The study needs Python 3.12 and the pinned packages of \code{requirements.txt}.
+The following commands set up the environment, run the five notebooks in order and build this report.
+
+\begin{verbatim}
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+./run_all.sh
+cd report && latexmk -pdf report.tex
+\end{verbatim}
+
+The order of the notebooks matters.
+Notebook 4 reads the settings that notebook 2 saved, and notebook 5 reads those of notebooks 2 and 4.
+The first run downloads both datasets into \code{data/}.
+
+\subsection{Configurations}
+
+\begin{itemize}
+\item Seed: \seed{} for every random step.
+\item Parallel workers: 4 by default. The environment variable \code{N_JOBS} changes this number, for example \code{N_JOBS=8 ./run_all.sh}.
+\item Package versions: scikit-learn 1.9.1 \cite{sklearn}, LightGBM 4.7.0 \cite{lightgbm}, NumPy 2.5.5 \cite{numpy}, pandas 3.1.2 \cite{pandas}, Matplotlib 3.11.2 \cite{matplotlib} and Jupyter 1.1.1 \cite{jupyter}.
+\item Search spaces: Tables~\ref{tab:space2} and~\ref{tab:space4}, and the list \code{GRIDS} at the top of each notebook.
+\item Frozen settings of the final candidates: Table~\ref{tab:candidates} and the files \code{results/q2.json} and \code{results/q4.json}.
+\end{itemize}
+
+Each notebook writes the numbers that this report quotes into a file \code{tables/qN_numbers.tex}, as one LaTeX command per number.
+The report reads these files, so no number in the text was typed by hand, apart from a few values that are copied from the tables next to them.
+
+\subsection{Run times}
+
+Table~\ref{tab:runtimes} gives the run time of each notebook on the machine of Table~\ref{tab:environment}.
+Notebooks 1, 3, 4 and 5 were timed in one call of \code{run_all.sh}.
+Notebook 2 was executed a second time on its own, after one import line in \code{src/common.py} was changed so that warning messages no longer appear in its output.
+Its result files did not change, and the table gives the time of the second run.
+
+\begin{table}[t]
+\caption{Run time of the notebooks in the reported run}
+\label{tab:runtimes}
+\centering
+\footnotesize
+\begin{tabular}{@{}lr@{}}
+\toprule
+Notebook & Run time (s) \\
+\midrule
+1, data and leakage & 95 \\
+2, classifiers & 306 \\
+3, regression & 69 \\
+4, trees and ensembles & 2,482 \\
+5, robustness and selection & 106 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Data sources}
+
+The kick table is OpenML dataset 41162 \cite{openml-kick}, and the superconductivity table is dataset 464 of the UCI Machine Learning Repository \cite{uci-supercon}.
+Both are downloaded by the code.
+No other data and no code from other people were used, apart from the Python packages listed above.
+Section~\ref{sec:llm} describes how an LLM tool was used for the code.
+
+\subsection{Additional tables}
+
+The tables below support statements in the main text.
+
+\begin{table*}[t]
+\caption{Twenty validation errors of logistic regression: the ten missed bad buys with the lowest probability and the ten false alarms with the highest. The last column gives the two strongest contributions in the wrong direction.}
+\label{tab:examples}
+\centering
+\footnotesize
+\widetable{q2_error_examples}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Cross-validation Macro-F1 of the random forest by depth and \code{max_features}, at the selected number of trees. The value in brackets is the score on the training folds.}
+\label{tab:forestgrid}
+\centering
+\footnotesize
+\widetable{q4_forest}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Cross-validation Macro-F1 of the boosting models by learning rate and number of trees}
+\label{tab:boostgrid}
+\centering
+\footnotesize
+\widetable{q4_boosting}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Built-in importance of the tree models, as a share of the total, for the columns with the largest mean share}
+\label{tab:builtin}
+\centering
+\footnotesize
+\widetable{q4_importance_built_in}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Permutation importance on the validation rows: mean drop in Macro-F1 when a column is shuffled. The last two rows treat the eight MMR columns as a group.}
+\label{tab:permutation}
+\centering
+\footnotesize
+\widetable{q4_importance_permutation}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Recall (R) and precision (P) of the bad-buy class on the validation rows at each rate of missing cells}
+\label{tab:robustclasses}
+\centering
+\footnotesize
+\widetable{q5_robustness_classes}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Share of the validation rows that each candidate flags as bad buys at each rate of missing cells}
+\label{tab:flagged}
+\centering
+\footnotesize
+\widetable{q5_robustness_flagged}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Paired bootstrap intervals of the difference in validation Macro-F1 for all pairs of candidates. In each pair the model with the higher score is named first.}
+\label{tab:bootstrap}
+\centering
+\footnotesize
+\widetable{q5_bootstrap}
+\end{table*}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

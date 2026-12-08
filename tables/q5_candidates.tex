@@ -1,0 +1,12 @@
+\begin{tabular}{llp{0.5\textwidth}}
+\toprule
+Model & Estimator & Frozen settings \\
+\midrule
+Logistic Regression & LogisticRegression & C=1, class\_weight=none, max\_iter=2000 \\
+Decision Tree & DecisionTreeClassifier & ccp\_alpha=0.0, criterion=entropy, max\_depth=10, min\_samples\_leaf=50, random\_state=343031001 \\
+Random Forest & RandomForestClassifier & max\_depth=20, max\_features=0.5, n\_estimators=100, random\_state=343031001 \\
+AdaBoost & AdaBoostClassifier & learning\_rate=0.03, n\_estimators=10, random\_state=343031001 \\
+Gradient Boosting & GradientBoostingClassifier & learning\_rate=0.1, n\_estimators=50, random\_state=343031001 \\
+LightGBM & LGBMClassifier & importance\_type=gain, learning\_rate=0.3, n\_estimators=10, n\_jobs=1, random\_state=343031001, verbose=-1 \\
+\bottomrule
+\end{tabular}

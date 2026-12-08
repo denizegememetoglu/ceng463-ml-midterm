@@ -1,0 +1,12 @@
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Model & CV Macro-F1 & Macro-F1 & Accuracy & ROC-AUC & R bad & P bad & Fit time (s) & Predict time (ms per 1,000 rows) \\
+\midrule
+Logistic Regression & 0.646 & 0.657 & 0.898 & 0.757 & 0.244 & 0.769 & 2.07 & 30.2 \\
+Decision Tree & 0.639 & 0.658 & 0.899 & 0.717 & 0.242 & 0.799 & 0.63 & 8.9 \\
+Random Forest & 0.645 & 0.656 & 0.899 & 0.734 & 0.238 & 0.807 & 18.36 & 26.0 \\
+AdaBoost & 0.650 & 0.664 & 0.896 & 0.624 & 0.262 & 0.717 & 0.80 & 10.8 \\
+Gradient Boosting & 0.639 & 0.661 & 0.902 & 0.764 & 0.240 & 0.861 & 7.39 & 8.8 \\
+LightGBM & 0.642 & 0.661 & 0.901 & 0.743 & 0.240 & 0.855 & 0.33 & 9.4 \\
+\bottomrule
+\end{tabular}

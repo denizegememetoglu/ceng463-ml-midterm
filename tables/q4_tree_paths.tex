@@ -1,0 +1,14 @@
+\begin{tabular}{rp{0.42\textwidth}rrrrl}
+\toprule
+Path & Tests & Training rows & Bad (\%) & Validation rows & Bad (\%) & Prediction \\
+\midrule
+1 & WheelType is not MISSING; VehicleAge <= 5.50; OdoPerYear <= 41,622 & 8,497 & 8.0 & 2,812 & 7.5 & good buy \\
+2 & WheelType is not MISSING; VehicleAge <= 5.50; OdoPerYear > 41,622 & 570 & 1.2 & 181 & 3.3 & good buy \\
+3 & WheelType is not MISSING; VehicleAge > 5.50; VehicleAge <= 6.50 & 1,249 & 13.6 & 425 & 17.6 & good buy \\
+4 & WheelType is not MISSING; VehicleAge > 5.50; VehicleAge > 6.50 & 1,160 & 22.5 & 402 & 17.7 & good buy \\
+5 & WheelType is MISSING; Auction is not MANHEIM; VehicleAge <= 4.50 & 201 & 71.1 & 65 & 75.4 & bad buy \\
+6 & WheelType is MISSING; Auction is not MANHEIM; VehicleAge > 4.50 & 178 & 92.1 & 68 & 97.1 & bad buy \\
+7 & WheelType is MISSING; Auction is MANHEIM; Make is not SUZUKI & 140 & 33.6 & 46 & 30.4 & good buy \\
+8 & WheelType is MISSING; Auction is MANHEIM; Make is SUZUKI & 5 & 100.0 & 1 & 0.0 & bad buy \\
+\bottomrule
+\end{tabular}

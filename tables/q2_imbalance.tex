@@ -1,0 +1,13 @@
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Model & Intervention & Accuracy & Macro-F1 & R good & R bad & P bad & Missed bad buys & False alarms \\
+\midrule
+Logistic Regression & None & 0.898 & 0.657 & 0.990 & 0.244 & 0.769 & 372 & 36 \\
+Logistic Regression & Class weights & 0.728 & 0.593 & 0.742 & 0.622 & 0.253 & 186 & 904 \\
+Logistic Regression & Oversampling & 0.731 & 0.592 & 0.749 & 0.600 & 0.251 & 197 & 880 \\
+Naive Bayes & None & 0.753 & 0.593 & 0.787 & 0.510 & 0.252 & 241 & 747 \\
+Naive Bayes & Oversampling & 0.679 & 0.558 & 0.686 & 0.632 & 0.220 & 181 & 1102 \\
+k-NN & None & 0.802 & 0.542 & 0.887 & 0.197 & 0.196 & 395 & 398 \\
+k-NN & Oversampling & 0.805 & 0.546 & 0.890 & 0.201 & 0.204 & 393 & 387 \\
+\bottomrule
+\end{tabular}

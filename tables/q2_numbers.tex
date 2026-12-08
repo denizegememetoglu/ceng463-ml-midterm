@@ -1,0 +1,103 @@
+\newcommand{\dummyCvMacroF}{0.467}  % Dummy, CV Macro-F1 of the selected setting
+\newcommand{\dummyCvMacroFSd}{0.000}  % Dummy, standard deviation of CV Macro-F1 over folds
+\newcommand{\dummyValAccuracy}{0.877}  % Dummy, validation accuracy
+\newcommand{\dummyValMacroF}{0.467}  % Dummy, validation Macro-F1
+\newcommand{\dummyValAuc}{0.500}  % Dummy, validation ROC-AUC
+\newcommand{\dummyValPrAuc}{0.123}  % Dummy, validation PR-AUC
+\newcommand{\dummyValRecallBad}{0.000}  % Dummy, validation recall of bad buys
+\newcommand{\dummyValPrecisionBad}{0.000}  % Dummy, validation precision of bad buys
+\newcommand{\dummyValFBad}{0.000}  % Dummy, validation F1 of bad buys
+\newcommand{\dummyValMissed}{492}  % Dummy, missed bad buys in validation
+\newcommand{\dummyValFalseAlarms}{0}  % Dummy, false alarms in validation
+\newcommand{\lrCvMacroF}{0.646}  % Logistic Regression, CV Macro-F1 of the selected setting
+\newcommand{\lrCvMacroFSd}{0.014}  % Logistic Regression, standard deviation of CV Macro-F1 over folds
+\newcommand{\lrValAccuracy}{0.898}  % Logistic Regression, validation accuracy
+\newcommand{\lrValMacroF}{0.657}  % Logistic Regression, validation Macro-F1
+\newcommand{\lrValAuc}{0.757}  % Logistic Regression, validation ROC-AUC
+\newcommand{\lrValPrAuc}{0.456}  % Logistic Regression, validation PR-AUC
+\newcommand{\lrValRecallBad}{0.244}  % Logistic Regression, validation recall of bad buys
+\newcommand{\lrValPrecisionBad}{0.769}  % Logistic Regression, validation precision of bad buys
+\newcommand{\lrValFBad}{0.370}  % Logistic Regression, validation F1 of bad buys
+\newcommand{\lrValMissed}{372}  % Logistic Regression, missed bad buys in validation
+\newcommand{\lrValFalseAlarms}{36}  % Logistic Regression, false alarms in validation
+\newcommand{\nbCvMacroF}{0.589}  % Naive Bayes, CV Macro-F1 of the selected setting
+\newcommand{\nbCvMacroFSd}{0.007}  % Naive Bayes, standard deviation of CV Macro-F1 over folds
+\newcommand{\nbValAccuracy}{0.753}  % Naive Bayes, validation accuracy
+\newcommand{\nbValMacroF}{0.593}  % Naive Bayes, validation Macro-F1
+\newcommand{\nbValAuc}{0.717}  % Naive Bayes, validation ROC-AUC
+\newcommand{\nbValPrAuc}{0.297}  % Naive Bayes, validation PR-AUC
+\newcommand{\nbValRecallBad}{0.510}  % Naive Bayes, validation recall of bad buys
+\newcommand{\nbValPrecisionBad}{0.252}  % Naive Bayes, validation precision of bad buys
+\newcommand{\nbValFBad}{0.337}  % Naive Bayes, validation F1 of bad buys
+\newcommand{\nbValMissed}{241}  % Naive Bayes, missed bad buys in validation
+\newcommand{\nbValFalseAlarms}{747}  % Naive Bayes, false alarms in validation
+\newcommand{\knnCvMacroF}{0.553}  % k-NN, CV Macro-F1 of the selected setting
+\newcommand{\knnCvMacroFSd}{0.008}  % k-NN, standard deviation of CV Macro-F1 over folds
+\newcommand{\knnValAccuracy}{0.802}  % k-NN, validation accuracy
+\newcommand{\knnValMacroF}{0.542}  % k-NN, validation Macro-F1
+\newcommand{\knnValAuc}{0.542}  % k-NN, validation ROC-AUC
+\newcommand{\knnValPrAuc}{0.137}  % k-NN, validation PR-AUC
+\newcommand{\knnValRecallBad}{0.197}  % k-NN, validation recall of bad buys
+\newcommand{\knnValPrecisionBad}{0.196}  % k-NN, validation precision of bad buys
+\newcommand{\knnValFBad}{0.197}  % k-NN, validation F1 of bad buys
+\newcommand{\knnValMissed}{395}  % k-NN, missed bad buys in validation
+\newcommand{\knnValFalseAlarms}{398}  % k-NN, false alarms in validation
+\newcommand{\lrBestC}{1}  % logistic regression, selected C
+\newcommand{\lrBestClassWeight}{none}  % logistic regression, selected class weight
+\newcommand{\nbBestVariant}{GaussianNB}  % Naive Bayes, selected variant
+\newcommand{\nbBestSmoothing}{0.1}  % Naive Bayes, selected smoothing value
+\newcommand{\knnBestK}{1}  % k-NN, selected number of neighbours
+\newcommand{\knnBestWeights}{uniform}  % k-NN, selected weighting
+\newcommand{\knnBestMetric}{manhattan}  % k-NN, selected distance
+\newcommand{\lrSettingsTried}{12}  % logistic regression, settings tried
+\newcommand{\nbSettingsTried}{15}  % Naive Bayes, settings tried
+\newcommand{\knnSettingsTried}{28}  % k-NN, settings tried
+\newcommand{\oversampledRows}{21,048}  % rows in the oversampled training set
+\newcommand{\lrPlainAccuracy}{0.898}  % Logistic Regression, intervention none, validation accuracy
+\newcommand{\lrPlainMacroF}{0.657}  % Logistic Regression, intervention none, validation Macro-F1
+\newcommand{\lrPlainRecallBad}{0.244}  % Logistic Regression, intervention none, validation recall of bad buys
+\newcommand{\lrPlainPrecisionBad}{0.769}  % Logistic Regression, intervention none, validation precision of bad buys
+\newcommand{\lrPlainMissed}{372.0}  % Logistic Regression, intervention none, validation missed bad buys
+\newcommand{\lrPlainFalseAlarms}{36.0}  % Logistic Regression, intervention none, validation false alarms
+\newcommand{\lrWeightedAccuracy}{0.728}  % Logistic Regression, intervention class weights, validation accuracy
+\newcommand{\lrWeightedMacroF}{0.593}  % Logistic Regression, intervention class weights, validation Macro-F1
+\newcommand{\lrWeightedRecallBad}{0.622}  % Logistic Regression, intervention class weights, validation recall of bad buys
+\newcommand{\lrWeightedPrecisionBad}{0.253}  % Logistic Regression, intervention class weights, validation precision of bad buys
+\newcommand{\lrWeightedMissed}{186.0}  % Logistic Regression, intervention class weights, validation missed bad buys
+\newcommand{\lrWeightedFalseAlarms}{904.0}  % Logistic Regression, intervention class weights, validation false alarms
+\newcommand{\lrOverAccuracy}{0.731}  % Logistic Regression, intervention oversampling, validation accuracy
+\newcommand{\lrOverMacroF}{0.592}  % Logistic Regression, intervention oversampling, validation Macro-F1
+\newcommand{\lrOverRecallBad}{0.600}  % Logistic Regression, intervention oversampling, validation recall of bad buys
+\newcommand{\lrOverPrecisionBad}{0.251}  % Logistic Regression, intervention oversampling, validation precision of bad buys
+\newcommand{\lrOverMissed}{197.0}  % Logistic Regression, intervention oversampling, validation missed bad buys
+\newcommand{\lrOverFalseAlarms}{880.0}  % Logistic Regression, intervention oversampling, validation false alarms
+\newcommand{\nbPlainAccuracy}{0.753}  % Naive Bayes, intervention none, validation accuracy
+\newcommand{\nbPlainMacroF}{0.593}  % Naive Bayes, intervention none, validation Macro-F1
+\newcommand{\nbPlainRecallBad}{0.510}  % Naive Bayes, intervention none, validation recall of bad buys
+\newcommand{\nbPlainPrecisionBad}{0.252}  % Naive Bayes, intervention none, validation precision of bad buys
+\newcommand{\nbPlainMissed}{241.0}  % Naive Bayes, intervention none, validation missed bad buys
+\newcommand{\nbPlainFalseAlarms}{747.0}  % Naive Bayes, intervention none, validation false alarms
+\newcommand{\nbOverAccuracy}{0.679}  % Naive Bayes, intervention oversampling, validation accuracy
+\newcommand{\nbOverMacroF}{0.558}  % Naive Bayes, intervention oversampling, validation Macro-F1
+\newcommand{\nbOverRecallBad}{0.632}  % Naive Bayes, intervention oversampling, validation recall of bad buys
+\newcommand{\nbOverPrecisionBad}{0.220}  % Naive Bayes, intervention oversampling, validation precision of bad buys
+\newcommand{\nbOverMissed}{181.0}  % Naive Bayes, intervention oversampling, validation missed bad buys
+\newcommand{\nbOverFalseAlarms}{1,102.0}  % Naive Bayes, intervention oversampling, validation false alarms
+\newcommand{\knnPlainAccuracy}{0.802}  % k-NN, intervention none, validation accuracy
+\newcommand{\knnPlainMacroF}{0.542}  % k-NN, intervention none, validation Macro-F1
+\newcommand{\knnPlainRecallBad}{0.197}  % k-NN, intervention none, validation recall of bad buys
+\newcommand{\knnPlainPrecisionBad}{0.196}  % k-NN, intervention none, validation precision of bad buys
+\newcommand{\knnPlainMissed}{395.0}  % k-NN, intervention none, validation missed bad buys
+\newcommand{\knnPlainFalseAlarms}{398.0}  % k-NN, intervention none, validation false alarms
+\newcommand{\knnOverAccuracy}{0.805}  % k-NN, intervention oversampling, validation accuracy
+\newcommand{\knnOverMacroF}{0.546}  % k-NN, intervention oversampling, validation Macro-F1
+\newcommand{\knnOverRecallBad}{0.201}  % k-NN, intervention oversampling, validation recall of bad buys
+\newcommand{\knnOverPrecisionBad}{0.204}  % k-NN, intervention oversampling, validation precision of bad buys
+\newcommand{\knnOverMissed}{393.0}  % k-NN, intervention oversampling, validation missed bad buys
+\newcommand{\knnOverFalseAlarms}{387.0}  % k-NN, intervention oversampling, validation false alarms
+\newcommand{\errMissedWheelMissing}{3.0}  % missed bad buys with WheelType missing, percent
+\newcommand{\errCaughtWheelMissing}{98.3}  % caught bad buys with WheelType missing, percent
+\newcommand{\errAlarmWheelMissing}{94.4}  % false alarms with WheelType missing, percent
+\newcommand{\errCorrectWheelMissing}{0.5}  % correct good buys with WheelType missing, percent
+\newcommand{\errMissedMeanProbability}{0.152}  % mean predicted probability of the missed bad buys
+\newcommand{\errExamples}{20}  % misclassified validation rows listed in the example table

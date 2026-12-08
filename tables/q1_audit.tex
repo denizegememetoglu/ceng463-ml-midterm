@@ -1,0 +1,18 @@
+\begin{tabular}{p{0.17\textwidth}p{0.43\textwidth}p{0.32\textwidth}}
+\toprule
+Check & Finding & Action \\
+\midrule
+Size & 72,983 rows, 32 features (18 nominal, 14 numeric) & Stratified subsample of 20,000 rows \\
+Target & IsBadBuy is 1 in 8,976 rows (12.3\%) & Stratified split; Macro-F1 as selection metric \\
+Duplicate rows & 0 & None needed \\
+Missing, almost all & PRIMEUNIT and AUCGUART: 95.3\% & Kept; missing is its own level \\
+Missing, tied to target & WheelType: 4.3\% (3,174 rows); bad-buy share 70.5\% when missing, 9.7\% otherwise & Kept; missing is its own level; results with and without the column are reported \\
+Missing, other & Trim 3.2\%; four current MMR prices 0.4\%; VehBCost 68 rows; Transmission 9 rows & Numeric: training median and a 0/1 indicator. Nominal: own level \\
+Placeholder prices & 5,071 MMR cells are 0 and 257 are 1; smallest VehBCost is 1 & Set to missing \\
+Spelling & Transmission: MANUAL in 2,575 rows, Manual in 1 & Upper-cased \\
+Redundant columns & WheelTypeID repeats WheelType; VehYear repeats VehicleAge & WheelTypeID and VehYear dropped \\
+Correlated prices & Eight MMR columns; smallest pairwise correlation 0.85 & Kept \\
+Many levels & Model 1,063; SubModel 863; VNZIP1 153; Trim 134; BYRNO 74 & VNZIP1 and BYRNO dropped; levels under 50 training rows merged \\
+Purchase date & Jan 2009 to Dec 2010; bad-buy share 11.5\% in 2009, 13.0\% in 2010 & PurchDate dropped \\
+\bottomrule
+\end{tabular}

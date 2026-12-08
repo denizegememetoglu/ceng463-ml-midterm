@@ -1,0 +1,13 @@
+\begin{tabular}{llrrrrrrrrrr}
+\toprule
+Model & Role & Accuracy & Macro-F1 & P good & R good & F1 good & P bad & R bad & F1 bad & ROC-AUC & PR-AUC \\
+\midrule
+Logistic Regression & candidate & 0.893 & 0.647 & 0.902 & 0.986 & 0.942 & 0.699 & 0.236 & 0.353 & 0.734 & 0.421 \\
+Decision Tree & selected & 0.896 & 0.649 & 0.902 & 0.989 & 0.943 & 0.742 & 0.234 & 0.355 & 0.718 & 0.402 \\
+Random Forest & candidate & 0.899 & 0.656 & 0.903 & 0.992 & 0.945 & 0.801 & 0.238 & 0.367 & 0.744 & 0.447 \\
+AdaBoost & candidate & 0.893 & 0.654 & 0.903 & 0.984 & 0.942 & 0.683 & 0.250 & 0.366 & 0.617 & 0.263 \\
+Gradient Boosting & candidate & 0.898 & 0.651 & 0.902 & 0.992 & 0.945 & 0.807 & 0.230 & 0.358 & 0.754 & 0.447 \\
+LightGBM & candidate & 0.896 & 0.650 & 0.902 & 0.989 & 0.943 & 0.747 & 0.234 & 0.356 & 0.739 & 0.427 \\
+Dummy & baseline & 0.877 & 0.467 & 0.877 & 1.000 & 0.934 & 0.000 & 0.000 & 0.000 & 0.500 & 0.123 \\
+\bottomrule
+\end{tabular}
